@@ -34,5 +34,6 @@ export function Model(props) {
     <group ref={group} {...props}>
       <Gltf src="/models/vision-pro.gltf" castShadow receiveShadow />
     </group>
+      <ContactShadows position={[0, -1.5, 0]} opacity={0.5} scale={10} blur={2.5} far={4} color="black" />
   );
 }
