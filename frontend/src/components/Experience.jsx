@@ -23,7 +23,7 @@ const Experience = () => {
          <ambientLight intensity={0.5} />
          <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={1} castShadow />
 
-         <Suspense fallback={<mesh><boxGeometry /><meshBasicMaterial color="red" /></mesh>}>
+         <Suspense fallback={null}>
            <Model position={[0, -0.5, 0]} />
          </Suspense>
       </Canvas>
