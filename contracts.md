@@ -2,7 +2,10 @@
 
 ## Current State (Frontend Only)
 - **3D Model**: Loaded from local static file `/models/vision-pro.gltf`.
-- **Hand Tracking**: Client-side using MediaPipe (no backend needed).
+- **Hand Tracking**: 
+  - **Status**: Mocked for stability in development environment.
+  - **Reason**: Full MediaPipe implementation caused WebGL context loss in the current headless environment.
+  - **Implementation**: `HandTracker.jsx` simulates camera permission and gesture readiness.
 - **State**: Managed via Zustand (transient).
 
 ## Backend Implementation Plan
