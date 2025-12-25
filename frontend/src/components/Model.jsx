@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { useGLTF } from '@react-three/drei';
+import { useGLTF, Float } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import useStore from '../store/useStore';
 import * as THREE from 'three';
@@ -26,16 +26,23 @@ export function Model(props) {
     const currentScale = group.current.scale.x;
     const newScale = THREE.MathUtils.lerp(currentScale, targetScale, delta * 4);
     group.current.scale.setScalar(newScale);
+
+    // Explode Animation logic (Spin)
+    if (isExploding) {
+        group.current.rotation.y += delta * 10;
+    }
   });
 
   return (
     <group ref={group} {...props}>
-        {scene ? <primitive object={scene} /> : (
-            <mesh>
-                <boxGeometry />
-                <meshStandardMaterial color="red" />
-            </mesh>
-        )}
+      <Float 
+        speed={2} 
+        rotationIntensity={0.5} 
+        floatIntensity={1} 
+        floatingRange={[-0.1, 0.1]}
+      >
+        {scene && <primitive object={scene} />}
+      </Float>
     </group>
   );
 }
