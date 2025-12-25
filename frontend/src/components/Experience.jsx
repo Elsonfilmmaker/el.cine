@@ -9,7 +9,12 @@ const Experience = () => {
     <div className="w-full h-screen bg-neutral-950 text-white overflow-hidden relative selection:bg-white/20">
       
       {/* 3D Canvas */}
-      <Canvas shadows dpr={[1, 2]} gl={{ antialias: true, toneMapping: 3 }}>
+      <Canvas 
+        shadows 
+        dpr={[1, 1.5]} // Reduced DPR for stability
+        gl={{ antialias: true, toneMapping: 3 }}
+        style={{ background: '#111' }} // Explicit background
+      >
          <PerspectiveCamera makeDefault position={[0, 0, 4]} fov={50} />
          
          {/* Lighting Environment */}
