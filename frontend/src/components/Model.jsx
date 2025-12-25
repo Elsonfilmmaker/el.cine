@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import useStore from '../store/useStore';
 import * as THREE from 'three';
@@ -8,6 +9,9 @@ export function Model(props) {
   
   // Zustand State
   const { rotation, scale, isExploding } = useStore();
+
+  // Load the GLTF safely
+  const { scene } = useGLTF('/models/vision-pro.gltf');
 
   useFrame((state, delta) => {
     if (!group.current) return;
@@ -26,10 +30,14 @@ export function Model(props) {
 
   return (
     <group ref={group} {...props}>
-        <mesh>
-            <boxGeometry args={[1, 0.5, 0.6]} />
-            <meshStandardMaterial color="orange" />
-        </mesh>
+        {scene ? <primitive object={scene} /> : (
+            <mesh>
+                <boxGeometry />
+                <meshStandardMaterial color="red" />
+            </mesh>
+        )}
     </group>
   );
 }
+
+useGLTF.preload('/models/vision-pro.gltf');
