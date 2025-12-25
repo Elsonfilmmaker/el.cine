@@ -1,5 +1,5 @@
-import React, { useRef, useEffect } from 'react';
-import { useGLTF } from '@react-three/drei';
+import React, { useRef } from 'react';
+import { Gltf } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import useStore from '../store/useStore';
 import * as THREE from 'three';
@@ -10,22 +10,6 @@ export function Model(props) {
   // Zustand State
   const { rotation, scale, isExploding } = useStore();
 
-  // Load the GLTF safely
-  const { scene } = useGLTF('/models/vision-pro.gltf');
-
-  useEffect(() => {
-    if (scene) {
-      console.log("Model loaded successfully");
-      // Traverse and fix shadows/materials if needed
-      scene.traverse((child) => {
-        if (child.isMesh) {
-          child.castShadow = true;
-          child.receiveShadow = true;
-        }
-      });
-    }
-  }, [scene]);
-  
   useFrame((state, delta) => {
     if (!group.current) return;
 
@@ -46,14 +30,9 @@ export function Model(props) {
     }
   });
 
-  if (!scene) return null;
-
   return (
-    <group ref={group} {...props} dispose={null}>
-      {/* Removed Float and ContactShadows to isolate error */}
-      <primitive object={scene} />
+    <group ref={group} {...props}>
+      <Gltf src="/models/vision-pro.gltf" castShadow receiveShadow />
     </group>
   );
 }
-
-useGLTF.preload('/models/vision-pro.gltf');
