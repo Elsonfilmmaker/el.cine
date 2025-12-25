@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import useStore from '../store/useStore';
 import * as THREE from 'three';
 
-export function Model(props) {
+export function Model({ position, scale: modelScale, ...rest }) {
   // Load the GLTF
   const gltf = useGLTF('/models/vision-pro.gltf');
   const scene = gltf.scene;
@@ -39,7 +39,7 @@ export function Model(props) {
   });
 
   return (
-    <group ref={group} {...props} dispose={null}>
+    <group ref={group} position={position} dispose={null}>
       <Float 
         speed={2} 
         rotationIntensity={0.5} 
