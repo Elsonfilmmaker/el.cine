@@ -14,6 +14,7 @@ const HandTracker = ({ onReady }) => {
   
   // Setup MediaPipe
   useEffect(() => {
+    /*
     const setupHandLandmarker = async () => {
       try {
         const vision = await FilesetResolver.forVisionTasks(
@@ -33,40 +34,19 @@ const HandTracker = ({ onReady }) => {
       }
     };
     setupHandLandmarker();
+    */
+   // Mock loading
+   setTimeout(() => setLoading(false), 1000);
   }, []);
 
   const enableCam = async () => {
-    if (!landmarkerRef.current) return;
-
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        videoRef.current.addEventListener('loadeddata', predictWebcam);
-        setPermissionGranted(true);
-        if(onReady) onReady();
-      }
-    } catch (err) {
-      console.error("Camera denied:", err);
-      alert("Camera access is needed for gestures!");
-    }
+    // Mock cam
+    setPermissionGranted(true);
+    if(onReady) onReady();
   };
 
   const predictWebcam = () => {
-    if (!landmarkerRef.current || !videoRef.current) return;
-
-    const video = videoRef.current;
-    if (video.currentTime !== lastVideoTime.current) {
-      lastVideoTime.current = video.currentTime;
-      
-      const results = landmarkerRef.current.detectForVideo(video, performance.now());
-      
-      if (results.landmarks && results.landmarks.length > 0) {
-        const landmarks = results.landmarks[0];
-        processGestures(landmarks);
-      }
-    }
-    requestRef.current = requestAnimationFrame(predictWebcam);
+      // Mock loop
   };
 
   const processGestures = (landmarks) => {
