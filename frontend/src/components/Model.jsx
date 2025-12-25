@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Gltf } from '@react-three/drei';
+import { Gltf, ContactShadows, Float } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import useStore from '../store/useStore';
 import * as THREE from 'three';
@@ -32,8 +32,15 @@ export function Model(props) {
 
   return (
     <group ref={group} {...props}>
-      <Gltf src="/models/vision-pro.gltf" castShadow receiveShadow />
-    </group>
+      <Float 
+        speed={2} 
+        rotationIntensity={0.5} 
+        floatIntensity={1} 
+        floatingRange={[-0.1, 0.1]}
+      >
+        <Gltf src="/models/vision-pro.gltf" castShadow receiveShadow />
+      </Float>
       <ContactShadows position={[0, -1.5, 0]} opacity={0.5} scale={10} blur={2.5} far={4} color="black" />
+    </group>
   );
 }
