@@ -6,11 +6,17 @@ import * as THREE from 'three';
 
 export function Model(props) {
   // Load the GLTF
-  const { scene } = useGLTF('/models/vision-pro.gltf');
+  const gltf = useGLTF('/models/vision-pro.gltf');
+  const scene = gltf.scene;
   const group = useRef();
   
   // Zustand State
   const { rotation, scale, isExploding } = useStore();
+
+  if (!scene) {
+      console.error("Model scene is null or undefined");
+      return null;
+  }
   
   useFrame((state, delta) => {
     if (!group.current) return;
