@@ -13,7 +13,6 @@ const Experience = () => {
         shadows 
         dpr={[1, 1.5]}
         gl={{ antialias: true, toneMapping: 3 }}
-        style={{ background: '#111' }}
       >
          <PerspectiveCamera makeDefault position={[0, 0, 4]} fov={50} />
          
@@ -24,7 +23,7 @@ const Experience = () => {
          <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={1} castShadow />
 
          <Suspense fallback={null}>
-           <Model position={[0, -0.5, 0]} />
+           <Model position={[0, 0, 0]} />
          </Suspense>
       </Canvas>
       
