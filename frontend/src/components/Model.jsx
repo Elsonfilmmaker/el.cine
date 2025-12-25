@@ -5,18 +5,20 @@ import useStore from '../store/useStore';
 import * as THREE from 'three';
 
 export function Model({ position, scale: modelScale, ...rest }) {
-  // Load the GLTF
-  const gltf = useGLTF('/models/vision-pro.gltf');
-  const scene = gltf.scene;
+  // Load the GLTF - Commented out for debugging
+  // const gltf = useGLTF('/models/vision-pro.gltf');
+  // const scene = gltf.scene;
   const group = useRef();
   
   // Zustand State
   const { rotation, scale, isExploding } = useStore();
 
+  /*
   if (!scene) {
       console.error("Model scene is null or undefined");
       return null;
   }
+  */
   
   useFrame((state, delta) => {
     if (!group.current) return;
@@ -46,7 +48,11 @@ export function Model({ position, scale: modelScale, ...rest }) {
         floatIntensity={1} 
         floatingRange={[-0.1, 0.1]}
       >
-        <primitive object={scene} />
+        {/* <primitive object={scene} /> */}
+        <mesh>
+            <boxGeometry args={[1, 0.5, 0.3]} />
+            <meshStandardMaterial color="white" roughness={0.2} metalness={0.8} />
+        </mesh>
       </Float>
       
       <ContactShadows position={[0, -1.5, 0]} opacity={0.5} scale={10} blur={2.5} far={4} color="black" />
