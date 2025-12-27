@@ -2,6 +2,7 @@ import React, { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Environment, Loader, PerspectiveCamera } from '@react-three/drei';
 import { Model } from './Model';
+import { SurroundingSpace } from './SurroundingSpace';
 import HandTracker from './HandTracker';
 import ErrorBoundary from './ErrorBoundary';
 import { sanitize, Safe } from '../utils/sanitize';
@@ -41,6 +42,10 @@ const Experience = () => {
             {/* Fill light from the other side */}
             <Safe.directionalLight position={[-5, 5, -5]} intensity={0.5 * lightIntensity} />
 
+            {/* Fixed Environment Space (Doesn't move with hands) */}
+            <SurroundingSpace />
+
+            {/* Interactive Model (Moves with hands) */}
             <Suspense fallback={null}>
                 <Model position={[0, 0, 0]} />
             </Suspense>
