@@ -7,6 +7,9 @@ const HandTracker = ({ onReady }) => {
   const videoRef = useRef(null);
   const [permissionGranted, setPermissionGranted] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState("Initializing Vision Engine...");
+  const [error, setError] = useState(null);
+  
   const { setRotation, setScale, setExploding } = useStore();
   const lastVideoTime = useRef(-1);
   const requestRef = useRef();
@@ -16,9 +19,12 @@ const HandTracker = ({ onReady }) => {
   useEffect(() => {
     const setupHandLandmarker = async () => {
       try {
+        setStatus("Loading WASM binaries...");
         const vision = await FilesetResolver.forVisionTasks(
           "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.0/wasm"
         );
+        
+        setStatus("Loading Hand Model...");
         landmarkerRef.current = await HandLandmarker.createFromOptions(vision, {
           baseOptions: {
             modelAssetPath: `https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task`,
@@ -27,23 +33,27 @@ const HandTracker = ({ onReady }) => {
           runningMode: "VIDEO",
           numHands: 1
         });
+        
+        setStatus("Ready");
         setLoading(false);
       } catch (error) {
         console.error("Error loading MediaPipe:", error);
-        // Fallback or retry?
-        setLoading(false); 
+        setError(`Failed to load vision engine: ${error.message}`);
+        setLoading(false);
       }
     };
     setupHandLandmarker();
   }, []);
 
   const enableCam = async () => {
+    if (loading) return;
+    
     if (!landmarkerRef.current) {
-        console.warn("Landmarker not ready yet");
-        // Allow starting without landmarks if it failed?
-        // setPermissionGranted(true);
+        setError("Vision engine not ready. Please reload.");
         return;
     }
+
+    setStatus("Requesting Camera Access...");
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
@@ -51,11 +61,12 @@ const HandTracker = ({ onReady }) => {
         videoRef.current.srcObject = stream;
         videoRef.current.addEventListener('loadeddata', predictWebcam);
         setPermissionGranted(true);
+        setStatus("Tracking Active");
         if(onReady) onReady();
       }
     } catch (err) {
       console.error("Camera denied:", err);
-      alert("Camera access is needed for gestures!");
+      setError("Camera access denied. Please allow camera access.");
     }
   };
 
@@ -82,12 +93,9 @@ const HandTracker = ({ onReady }) => {
 
   const processGestures = (landmarks) => {
     // 1. Rotation (Palm Center)
-    // Landmarks: 0 (wrist), 5 (index mcp), 17 (pinky mcp). Center approx.
-    const palmX = landmarks[9].x; // Middle finger MCP is a good center
+    const palmX = landmarks[9].x; 
     const palmY = landmarks[9].y;
 
-    // Map X (1 -> 0) to Rotation Y (-PI to PI) - Inverted webcam usually
-    // Let's assume standard webcam mirror: moving hand right (screen left) -> rotate
     const rotY = (palmX - 0.5) * Math.PI * 3; 
     const rotX = (palmY - 0.5) * Math.PI; 
     
@@ -98,25 +106,19 @@ const HandTracker = ({ onReady }) => {
     const indexTip = landmarks[8];
     const distance = Math.hypot(thumbTip.x - indexTip.x, thumbTip.y - indexTip.y);
     
-    // Normalize distance roughly: 0.02 (close) to 0.2 (far)
-    // Map to scale 0.5 to 2.0
     const zoomFactor = Math.max(0.5, Math.min(2.5, (distance / 0.15) * 1.5));
     setScale(zoomFactor);
 
     // 3. Explode (Open Palm)
-    // Simple check: fingers extended. Tip distance from wrist > threshold?
-    // Let's use bounding box or just spread logic.
-    // If all fingertips are far from wrist.
     const wrist = landmarks[0];
     const tips = [8, 12, 16, 20];
     const isSpread = tips.every(idx => {
       const d = Math.hypot(landmarks[idx].x - wrist.x, landmarks[idx].y - wrist.y);
-      return d > 0.3; // Heuristic threshold
+      return d > 0.3; 
     });
 
     if (isSpread) {
         setExploding(true);
-        // Reset after 2s done in store or component? Component can handle logic
     } else {
         setExploding(false);
     }
@@ -141,7 +143,7 @@ const HandTracker = ({ onReady }) => {
                autoPlay 
                playsInline
                muted
-               className="absolute w-full h-full object-cover transform -scale-x-100" // Mirror effect
+               className="absolute w-full h-full object-cover transform -scale-x-100" 
              />
              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                 <div className="text-[10px] text-white/50 font-mono">VISION FEED</div>
@@ -151,26 +153,41 @@ const HandTracker = ({ onReady }) => {
        </AnimatePresence>
 
        {/* Start Button Overlay */}
-       {!permissionGranted && !loading && (
+       {!permissionGranted && (
           <div className="fixed inset-0 flex items-center justify-center bg-black/80 z-[60] pointer-events-auto backdrop-blur-md">
             <div className="text-center max-w-md p-6">
                 <h1 className="text-4xl font-bold text-white mb-2 tracking-tighter">Immersive 3D</h1>
                 <p className="text-gray-400 mb-8">Gesture Controlled Viewer</p>
-                <button 
-                  onClick={enableCam}
-                  className="px-8 py-3 bg-white text-black rounded-full font-medium hover:scale-105 transition-transform shadow-[0_0_40px_-10px_rgba(255,255,255,0.5)]"
-                >
-                  Start Experience
-                </button>
-                <p className="text-xs text-gray-600 mt-4 font-mono">Requires Webcam Access</p>
+                
+                {error ? (
+                    <div className="text-red-400 mb-4 font-mono text-sm bg-red-900/20 p-4 rounded">
+                        {error}
+                        <button 
+                            onClick={() => window.location.reload()}
+                            className="block mx-auto mt-4 px-4 py-2 bg-white/10 hover:bg-white/20 rounded text-white"
+                        >
+                            Reload
+                        </button>
+                    </div>
+                ) : (
+                    <>
+                        <button 
+                        onClick={enableCam}
+                        disabled={loading}
+                        className={`px-8 py-3 rounded-full font-medium transition-all shadow-[0_0_40px_-10px_rgba(255,255,255,0.5)] 
+                            ${loading 
+                                ? 'bg-neutral-800 text-neutral-500 cursor-wait' 
+                                : 'bg-white text-black hover:scale-105 hover:bg-neutral-200'}`}
+                        >
+                        {loading ? 'Initializing...' : 'Start Experience'}
+                        </button>
+                        <p className="text-xs text-gray-600 mt-4 font-mono">
+                            {status}
+                        </p>
+                    </>
+                )}
             </div>
           </div>
-       )}
-       
-       {loading && (
-           <div className="fixed inset-0 flex items-center justify-center bg-black text-white z-[70]">
-               <div className="animate-pulse font-mono">Loading Vision Engine...</div>
-           </div>
        )}
     </div>
   );
