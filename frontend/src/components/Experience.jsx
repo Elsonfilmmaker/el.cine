@@ -4,6 +4,10 @@ import { Environment, Loader, PerspectiveCamera } from '@react-three/drei';
 import { Model } from './Model';
 import HandTracker from './HandTracker';
 import ErrorBoundary from './ErrorBoundary';
+import { sanitize, Safe } from '../utils/sanitize';
+
+const SafePerspectiveCamera = sanitize(PerspectiveCamera);
+const SafeEnvironment = sanitize(Environment);
 
 const Experience = () => {
   return (
@@ -14,14 +18,13 @@ const Experience = () => {
             dpr={[1, 1.5]}
             gl={{ antialias: true, toneMapping: 3 }}
             style={{ background: '#111' }}
-            // Explicitly disable events we don't need if that helps, but main fix is in Model
         >
-            <PerspectiveCamera makeDefault position={[0, 0, 4]} fov={50} />
+            <SafePerspectiveCamera makeDefault position={[0, 0, 4]} fov={50} />
             
-            <Environment preset="city" />
+            <SafeEnvironment preset="city" />
             
-            <ambientLight intensity={0.5} />
-            <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={1} />
+            <Safe.ambientLight intensity={0.5} />
+            <Safe.spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={1} />
 
             <Suspense fallback={null}>
                 <Model position={[0, -0.5, 0]} />
