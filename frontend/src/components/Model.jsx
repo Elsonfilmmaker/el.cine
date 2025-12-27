@@ -1,21 +1,17 @@
-import React, { useRef, useMemo } from 'react';
+import React, { useRef } from 'react';
 import { useGLTF, Float } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import useStore from '../store/useStore';
 import * as THREE from 'three';
 
-export function Model(props) {
+export function Model({ position, rotation: initialRotation, scale: initialScale }) {
   const group = useRef();
   
   // Zustand State
   const { rotation, scale, isExploding } = useStore();
 
-  // Load the GLTF safely with error handling in mind
-  // usage of useGLTF will throw if it fails, caught by ErrorBoundary
-  const { scene } = useGLTF('/models/vision-pro.gltf', true); // true for draco
-
-  // Clone scene to avoid mutation issues if used multiple times
-  const clonedScene = useMemo(() => scene ? scene.clone() : null, [scene]);
+  // Load the GLTF safely
+  const { scene } = useGLTF('/models/vision-pro.gltf');
 
   useFrame((state, delta) => {
     if (!group.current) return;
@@ -37,19 +33,19 @@ export function Model(props) {
     }
   });
 
+  // Sanitize props: do not pass ...props to group to avoid x-line-number pollution
   return (
-    <group ref={group} {...props}>
+    <group ref={group} position={position || [0, 0, 0]}>
       <Float 
         speed={2} 
         rotationIntensity={0.5} 
         floatIntensity={1} 
         floatingRange={[-0.1, 0.1]}
       >
-        {clonedScene && <primitive object={clonedScene} />}
+        {scene && <primitive object={scene} />}
       </Float>
     </group>
   );
 }
 
-// Preload with draco support
-useGLTF.preload('/models/vision-pro.gltf', true);
+useGLTF.preload('/models/vision-pro.gltf');
