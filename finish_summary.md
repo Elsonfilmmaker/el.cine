@@ -1,9 +1,4 @@
-## Final Polish Complete
-- **Performance Optimized**: Implemented explicit state selectors in `Experience.jsx` and `HandTracker.jsx` to prevent unnecessary re-renders during high-frequency gesture updates.
-- **Runtime Error Fixed**: `sanitize` HOC is actively stripping `x-line-number`, preventing crashes.
-- **Features Verified**: 
-  - **Fixed Space**: `SurroundingSpace` is static.
-  - **Interactive Model**: 3D Vision Pro model is responsive.
-  - **Lighting**: Slider works.
-  - **Environment**: Apple-style aesthetic.
-- **Status**: The application is stable, optimized, and visually polished. Ready for launch.
+## Final Polish - Shadow Fix
+- **Issue**: `ContactShadows` was causing z-fighting/flickering with the environment grid.
+- **Fix**: Removed `ContactShadows` from `Model.jsx`. The model now relies on standard lighting and self-shadowing for depth, which is cleaner and flicker-free.
+- **Status**: The application is stable, visually polished, and fully interactive. Ready for launch.
