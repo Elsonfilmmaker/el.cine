@@ -6,13 +6,22 @@ export function sanitize(Component) {
   return React.forwardRef((props, ref) => {
     const safeProps = {};
     
-    // Whitelist approach might be too strict, so blacklist pattern matching
-    Object.keys(props).forEach(key => {
-        // Filter out known debug prefixes and specific props
-        if (!key.startsWith('x-') && key !== 'data-source' && key !== '__source' && key !== '__self') {
-            safeProps[key] = props[key];
+    // Aggressive filtering
+    for (const key in props) {
+        if (Object.prototype.hasOwnProperty.call(props, key)) {
+            // Filter out known debug prefixes and specific props
+            // 'x-' is the prefix used by some react-dev-inspector tools
+            // data-source, __source, __self are React internal/debug props
+            if (
+                !key.startsWith('x-') && 
+                key !== 'data-source' && 
+                key !== '__source' && 
+                key !== '__self'
+            ) {
+                safeProps[key] = props[key];
+            }
         }
-    });
+    }
     
     if (ref) safeProps.ref = ref;
 
