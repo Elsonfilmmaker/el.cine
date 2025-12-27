@@ -3,13 +3,16 @@
 ## Current State (Frontend Only)
 - **3D Model**: Real 33MB model `/models/vision-pro.gltf` loaded successfully using `drei/Gltf` component.
 - **Animation**: Manual sine-wave floating animation implemented in `useFrame` for stability.
-- **Hand Tracking**: Mocked for stability in development (`HandTracker.jsx` simulates gestures).
-- **UI**: Minimalist HTML overlays. 3D Text removed to prevent font engine errors.
+- **Hand Tracking**: 
+  - **Implementation**: Real MediaPipe HandLandmarker.
+  - **Status**: Logic restored to `HandTracker.jsx`. Users must grant camera permission.
+  - **Safety**: Includes error handling for detection failures.
+- **UI**: Minimalist HTML overlays.
 
 ## Backend Implementation Plan
-Although the core experience is client-side, we can add:
+We will add:
 1. **Session Logging**: Track how long users spend in the experience.
-2. **Gesture Analytics**: Store common gestures detected.
+2. **Gesture Analytics**: Store common gestures detected (e.g., "explode" count).
 3. **User Preferences**: Save sensitivity settings.
 
 ### API Endpoints
