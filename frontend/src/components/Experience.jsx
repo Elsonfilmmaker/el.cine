@@ -5,11 +5,15 @@ import { Model } from './Model';
 import HandTracker from './HandTracker';
 import ErrorBoundary from './ErrorBoundary';
 import { sanitize, Safe } from '../utils/sanitize';
+import useStore from '../store/useStore';
+import { Slider } from './ui/slider';
 
 const SafePerspectiveCamera = sanitize(PerspectiveCamera);
 const SafeEnvironment = sanitize(Environment);
 
 const Experience = () => {
+  const { lightIntensity, setLightIntensity } = useStore();
+
   return (
     // Apple-style light background
     <div className="w-full h-screen bg-[#f5f5f7] text-[#1d1d1f] overflow-hidden relative selection:bg-black/10">
@@ -23,19 +27,19 @@ const Experience = () => {
             <SafePerspectiveCamera makeDefault position={[0, 0, 3]} fov={50} />
             
             {/* Studio lighting for clean look */}
-            <SafeEnvironment preset="studio" />
+            <SafeEnvironment preset="studio" environmentIntensity={lightIntensity} />
             
-            <Safe.ambientLight intensity={0.8} />
+            <Safe.ambientLight intensity={0.8 * lightIntensity} />
             <Safe.spotLight 
                 position={[10, 10, 10]} 
                 angle={0.15} 
                 penumbra={1} 
-                intensity={1} 
+                intensity={1 * lightIntensity} 
                 castShadow 
                 shadow-mapSize={[1024, 1024]}
             />
             {/* Fill light from the other side */}
-            <Safe.directionalLight position={[-5, 5, -5]} intensity={0.5} />
+            <Safe.directionalLight position={[-5, 5, -5]} intensity={0.5 * lightIntensity} />
 
             <Suspense fallback={null}>
                 <Model position={[0, 0, 0]} />
@@ -52,6 +56,7 @@ const Experience = () => {
 
       <HandTracker />
 
+      {/* Controls Overlay */}
       <div className="absolute top-10 left-10 pointer-events-none opacity-60">
         <h3 className="font-bold text-sm tracking-widest uppercase mb-2">Controls</h3>
         <ul className="space-y-1 text-xs font-mono text-gray-500">
@@ -59,6 +64,22 @@ const Experience = () => {
             <li>• PINCH → ZOOM</li>
             <li>• SPREAD → SPIN</li>
         </ul>
+      </div>
+
+      {/* Lighting Control */}
+      <div className="absolute top-10 right-10 w-64 pointer-events-auto bg-white/50 backdrop-blur-md p-4 rounded-2xl shadow-sm border border-white/20">
+        <div className="flex justify-between items-center mb-2">
+            <h3 className="font-bold text-xs tracking-widest uppercase text-gray-500">Lighting</h3>
+            <span className="text-xs font-mono text-gray-400">{Math.round(lightIntensity * 100)}%</span>
+        </div>
+        <Slider 
+            defaultValue={[1]} 
+            max={2} 
+            step={0.1} 
+            value={[lightIntensity]}
+            onValueChange={(val) => setLightIntensity(val[0])}
+            className="w-full"
+        />
       </div>
 
       <div className="absolute bottom-10 left-10 pointer-events-none">
