@@ -1,11 +1,10 @@
 # API Contracts & Backend Integration Plan
 
 ## Current State (Frontend Only)
-- **3D Model**: Real 33MB model `/models/vision-pro.gltf` loaded successfully using `primitive` and `Float`.
-- **Hand Tracking**: Mocked for stability in this headless environment (`HandTracker.jsx` simulates gestures).
-- **UI**: 
-  - Standard HTML overlays for controls.
-  - Removed 3D Text component to avoid WebGL font rendering issues.
+- **3D Model**: Real 33MB model `/models/vision-pro.gltf` loaded successfully using `drei/Gltf` component.
+- **Animation**: Manual sine-wave floating animation implemented in `useFrame` for stability.
+- **Hand Tracking**: Mocked for stability in development (`HandTracker.jsx` simulates gestures).
+- **UI**: Minimalist HTML overlays. 3D Text removed to prevent font engine errors.
 
 ## Backend Implementation Plan
 Although the core experience is client-side, we can add:
