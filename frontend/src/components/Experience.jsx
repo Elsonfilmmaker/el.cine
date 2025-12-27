@@ -11,21 +11,31 @@ const SafeEnvironment = sanitize(Environment);
 
 const Experience = () => {
   return (
-    <div className="w-full h-screen bg-neutral-950 text-white overflow-hidden relative selection:bg-white/20">
+    // Apple-style light background
+    <div className="w-full h-screen bg-[#f5f5f7] text-[#1d1d1f] overflow-hidden relative selection:bg-black/10">
       
       <ErrorBoundary>
         <Canvas 
             dpr={[1, 1.5]}
             gl={{ antialias: true, toneMapping: 3 }}
-            style={{ background: '#111' }}
+            style={{ background: 'transparent' }}
         >
             <SafePerspectiveCamera makeDefault position={[0, 0, 3]} fov={50} />
             
+            {/* Studio lighting for clean look */}
             <SafeEnvironment preset="studio" />
             
-            <Safe.ambientLight intensity={1} />
-            <Safe.spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={2} />
-            <Safe.directionalLight position={[-5, 5, 5]} intensity={1} />
+            <Safe.ambientLight intensity={0.8} />
+            <Safe.spotLight 
+                position={[10, 10, 10]} 
+                angle={0.15} 
+                penumbra={1} 
+                intensity={1} 
+                castShadow 
+                shadow-mapSize={[1024, 1024]}
+            />
+            {/* Fill light from the other side */}
+            <Safe.directionalLight position={[-5, 5, -5]} intensity={0.5} />
 
             <Suspense fallback={null}>
                 <Model position={[0, 0, 0]} />
@@ -34,9 +44,9 @@ const Experience = () => {
       </ErrorBoundary>
       
       <Loader 
-        containerStyles={{ background: 'black' }}
-        innerStyles={{ width: '40vw', height: '2px', background: '#333' }}
-        barStyles={{ background: 'white', height: '100%' }}
+        containerStyles={{ background: '#f5f5f7' }}
+        innerStyles={{ width: '40vw', height: '2px', background: '#e5e5e5' }}
+        barStyles={{ background: '#1d1d1f', height: '100%' }}
         dataStyles={{ display: 'none' }}
       />
 
@@ -44,7 +54,7 @@ const Experience = () => {
 
       <div className="absolute top-10 left-10 pointer-events-none opacity-60">
         <h3 className="font-bold text-sm tracking-widest uppercase mb-2">Controls</h3>
-        <ul className="space-y-1 text-xs font-mono">
+        <ul className="space-y-1 text-xs font-mono text-gray-500">
             <li>• MOVE HAND → ROTATE</li>
             <li>• PINCH → ZOOM</li>
             <li>• SPREAD → SPIN</li>
@@ -53,7 +63,7 @@ const Experience = () => {
 
       <div className="absolute bottom-10 left-10 pointer-events-none">
         <h2 className="text-xl font-bold tracking-tighter">Vision Pro</h2>
-        <p className="text-white/40 text-sm">Interactive 3D Preview</p>
+        <p className="text-gray-500 text-sm">Interactive 3D Preview</p>
       </div>
 
     </div>
