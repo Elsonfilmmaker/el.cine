@@ -13,7 +13,10 @@ const SafePerspectiveCamera = sanitize(PerspectiveCamera);
 const SafeEnvironment = sanitize(Environment);
 
 const Experience = () => {
-  const { lightIntensity, setLightIntensity } = useStore();
+  // OPTIMIZATION: Use selector to avoid re-rendering on every rotation/scale update
+  // Only re-render when lightIntensity changes
+  const lightIntensity = useStore((state) => state.lightIntensity);
+  const setLightIntensity = useStore((state) => state.setLightIntensity);
 
   return (
     // Apple-style light background
@@ -42,10 +45,10 @@ const Experience = () => {
             {/* Fill light from the other side */}
             <Safe.directionalLight position={[-5, 5, -5]} intensity={0.5 * lightIntensity} />
 
-            {/* Fixed Environment Space (Doesn't move with hands) */}
+            {/* Fixed Environment Space */}
             <SurroundingSpace />
 
-            {/* Interactive Model (Moves with hands) */}
+            {/* Interactive Model */}
             <Suspense fallback={null}>
                 <Model position={[0, 0, 0]} />
             </Suspense>
