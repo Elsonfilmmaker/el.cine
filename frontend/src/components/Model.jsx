@@ -1,17 +1,14 @@
 import React, { useRef } from 'react';
-import { useGLTF, Float } from '@react-three/drei';
+import { Gltf } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import useStore from '../store/useStore';
 import * as THREE from 'three';
 
-export function Model({ position, rotation: initialRotation, scale: initialScale }) {
+export function Model(props) {
   const group = useRef();
   
   // Zustand State
   const { rotation, scale, isExploding } = useStore();
-
-  // Load the GLTF safely
-  const { scene } = useGLTF('/models/vision-pro.gltf');
 
   useFrame((state, delta) => {
     if (!group.current) return;
@@ -33,19 +30,9 @@ export function Model({ position, rotation: initialRotation, scale: initialScale
     }
   });
 
-  // Sanitize props: do not pass ...props to group to avoid x-line-number pollution
   return (
-    <group ref={group} position={position || [0, 0, 0]}>
-      <Float 
-        speed={2} 
-        rotationIntensity={0.5} 
-        floatIntensity={1} 
-        floatingRange={[-0.1, 0.1]}
-      >
-        {scene && <primitive object={scene} />}
-      </Float>
+    <group ref={group} {...props}>
+      <Gltf src="/models/vision-pro.gltf" />
     </group>
   );
 }
-
-useGLTF.preload('/models/vision-pro.gltf');
