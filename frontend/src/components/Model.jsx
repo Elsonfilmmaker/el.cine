@@ -4,31 +4,30 @@ import { useFrame } from '@react-three/fiber';
 import useStore from '../store/useStore';
 import * as THREE from 'three';
 
-export function Model(props) {
+export function Model({ position, rotation, scale, ...rest }) {
   const group = useRef();
   
   // Zustand State
-  const { rotation, scale, isExploding } = useStore();
+  const { rotation: storeRotation, scale: storeScale, isExploding } = useStore();
   
   // Base position y to oscillate around
-  const baseY = props.position?.[1] || 0;
+  const baseY = position?.[1] || 0;
 
   useFrame((state, delta) => {
     if (!group.current) return;
 
     // Smooth Rotation
-    group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, rotation[0] || 0, delta * 4);
-    group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, rotation[1] || 0, delta * 4);
-    group.current.rotation.z = THREE.MathUtils.lerp(group.current.rotation.z, rotation[2] || 0, delta * 4);
+    group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, storeRotation[0] || 0, delta * 4);
+    group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, storeRotation[1] || 0, delta * 4);
+    group.current.rotation.z = THREE.MathUtils.lerp(group.current.rotation.z, storeRotation[2] || 0, delta * 4);
     
     // Smooth Scale
-    const targetScale = (scale || 1) * 1.5;
+    const targetScale = (storeScale || 1) * 1.5;
     const currentScale = group.current.scale.x;
     const newScale = THREE.MathUtils.lerp(currentScale, targetScale, delta * 4);
     group.current.scale.setScalar(newScale);
     
     // Manual Idle Float Animation (Sine wave)
-    // Safe alternative to <Float> component which was causing issues
     const t = state.clock.getElapsedTime();
     group.current.position.y = baseY + Math.sin(t * 1) * 0.1;
 
@@ -38,8 +37,12 @@ export function Model(props) {
     }
   });
 
+  // Explicitly extract only safe props to pass to the group
+  // We DO NOT pass '...rest' to the group because React 19/DevTools might inject
+  // props like 'x-line-number' which R3F tries to apply as nested properties (x.line.number), causing crashes.
+  
   return (
-    <group ref={group} {...props}>
+    <group ref={group} position={position} rotation={rotation} scale={scale}>
       <Gltf src="/models/vision-pro.gltf" />
     </group>
   );
