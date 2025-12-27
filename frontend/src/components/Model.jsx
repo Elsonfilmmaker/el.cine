@@ -10,9 +10,6 @@ const SafeContactShadows = sanitize(ContactShadows);
 export function Model({ position, rotation, scale, ...rest }) {
   const group = useRef();
   
-  // Zustand State
-  const { rotation: storeRotation, scale: storeScale, isExploding } = useStore();
-  
   // Base position y to oscillate around
   const baseY = position?.[1] || 0;
 
@@ -34,7 +31,6 @@ export function Model({ position, rotation, scale, ...rest }) {
         const size = box.getSize(new THREE.Vector3());
         
         const maxDim = Math.max(size.x, size.y, size.z);
-        console.log("Model Size:", size, "Max Dim:", maxDim);
         
         if (maxDim > 20) {
             const s = 2 / maxDim; // Normalize to roughly 2 units
@@ -48,6 +44,9 @@ export function Model({ position, rotation, scale, ...rest }) {
 
   useFrame((state, delta) => {
     if (!group.current) return;
+
+    // Transient update: Read state directly without triggering re-render
+    const { rotation: storeRotation, scale: storeScale, isExploding } = useStore.getState();
 
     // Smooth Rotation
     group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, storeRotation[0] || 0, delta * 4);
