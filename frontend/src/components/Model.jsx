@@ -9,6 +9,9 @@ export function Model(props) {
   
   // Zustand State
   const { rotation, scale, isExploding } = useStore();
+  
+  // Base position y to oscillate around
+  const baseY = props.position?.[1] || 0;
 
   useFrame((state, delta) => {
     if (!group.current) return;
@@ -23,6 +26,11 @@ export function Model(props) {
     const currentScale = group.current.scale.x;
     const newScale = THREE.MathUtils.lerp(currentScale, targetScale, delta * 4);
     group.current.scale.setScalar(newScale);
+    
+    // Manual Idle Float Animation (Sine wave)
+    // Safe alternative to <Float> component which was causing issues
+    const t = state.clock.getElapsedTime();
+    group.current.position.y = baseY + Math.sin(t * 1) * 0.1;
 
     // Explode Animation logic (Spin)
     if (isExploding) {
