@@ -1,9 +1,11 @@
 import React, { useRef, useEffect } from 'react';
-import { useGLTF } from '@react-three/drei';
+import { useGLTF, ContactShadows } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import useStore from '../store/useStore';
 import * as THREE from 'three';
-import { Safe } from '../utils/sanitize';
+import { Safe, sanitize } from '../utils/sanitize';
+
+const SafeContactShadows = sanitize(ContactShadows);
 
 export function Model({ position, rotation, scale, ...rest }) {
   const group = useRef();
@@ -20,9 +22,17 @@ export function Model({ position, rotation, scale, ...rest }) {
   // Auto-scaling logic
   useEffect(() => {
     if (scene) {
+        // Enable shadows on all meshes
+        scene.traverse((child) => {
+            if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+            }
+        });
+
         const box = new THREE.Box3().setFromObject(scene);
         const size = box.getSize(new THREE.Vector3());
-        // If max dimension is huge (> 10), scale down. If tiny (< 0.1), scale up.
+        
         const maxDim = Math.max(size.x, size.y, size.z);
         console.log("Model Size:", size, "Max Dim:", maxDim);
         
@@ -33,9 +43,6 @@ export function Model({ position, rotation, scale, ...rest }) {
             const s = 2 / maxDim;
             scene.scale.setScalar(s);
         }
-        // Center it?
-        // scene.position.sub(box.getCenter(new THREE.Vector3()));
-        // Actually, just let the group handle position.
     }
   }, [scene]);
 
@@ -48,7 +55,7 @@ export function Model({ position, rotation, scale, ...rest }) {
     group.current.rotation.z = THREE.MathUtils.lerp(group.current.rotation.z, storeRotation[2] || 0, delta * 4);
     
     // Smooth Scale
-    const targetScale = (storeScale || 1); // Removed * 1.5 multiplier to avoid over-scaling
+    const targetScale = (storeScale || 1); 
     const currentScale = group.current.scale.x;
     const newScale = THREE.MathUtils.lerp(currentScale, targetScale, delta * 4);
     group.current.scale.setScalar(newScale);
@@ -66,12 +73,7 @@ export function Model({ position, rotation, scale, ...rest }) {
   return (
     <Safe.group ref={group} position={position} rotation={rotation} scale={scale}>
        {scene && <Safe.primitive object={scene} />}
-       
-       {/* Debug Box - Visible only if model fails to show or for scale reference */}
-       {/* <Safe.mesh position={[1.5, 0, 0]}>
-         <boxGeometry args={[0.5, 0.5, 0.5]} />
-         <meshStandardMaterial color="red" />
-       </Safe.mesh> */}
+       <SafeContactShadows position={[0, -1.2, 0]} opacity={0.4} scale={10} blur={2.5} far={4} />
     </Safe.group>
   );
 }
