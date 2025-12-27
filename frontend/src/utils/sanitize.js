@@ -10,8 +10,6 @@ export function sanitize(Component) {
     for (const key in props) {
         if (Object.prototype.hasOwnProperty.call(props, key)) {
             // Filter out known debug prefixes and specific props
-            // 'x-' is the prefix used by some react-dev-inspector tools
-            // data-source, __source, __self are React internal/debug props
             if (
                 !key.startsWith('x-') && 
                 key !== 'data-source' && 
@@ -29,13 +27,9 @@ export function sanitize(Component) {
   });
 }
 
-// Helper to sanitize intrinsic elements
-export const Safe = {
-  group: sanitize('group'),
-  mesh: sanitize('mesh'),
-  primitive: sanitize('primitive'),
-  ambientLight: sanitize('ambientLight'),
-  spotLight: sanitize('spotLight'),
-  pointLight: sanitize('pointLight'),
-  directionalLight: sanitize('directionalLight'),
-};
+// Proxy to automatically sanitize any intrinsic element (mesh, group, material, geometry, etc.)
+export const Safe = new Proxy({}, {
+  get: (target, prop) => {
+    return sanitize(prop);
+  }
+});
