@@ -1,23 +1,13 @@
 import React, { useRef, useEffect } from 'react';
-import { useGLTF, ContactShadows } from '@react-three/drei';
+import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import useStore from '../store/useStore';
 import * as THREE from 'three';
 import { Safe, sanitize } from '../utils/sanitize';
 
-const SafeContactShadows = sanitize(ContactShadows);
-
 export function Model({ position, rotation, scale, ...rest }) {
   const group = useRef();
   
-  // Zustand State (Transient)
-  const { isExploding } = useStore.getState();
-  
-  // Subscribe to store for reactive scaling/rotation if needed, but we do transient in useFrame usually.
-  // Actually, for shadows we might want reactive opacity if we want to fade it?
-  // User asked for shadows "when model just loaded and when hands disappears". 
-  // Basically, always on is fine, provided it's "soft" and "nice".
-
   // Base position y to oscillate around
   const baseY = position?.[1] || 0;
 
@@ -27,7 +17,7 @@ export function Model({ position, rotation, scale, ...rest }) {
   // Auto-scaling logic
   useEffect(() => {
     if (scene) {
-        // Enable shadows on all meshes
+        // Enable shadows on all meshes (Self-shadowing only)
         scene.traverse((child) => {
             if (child.isMesh) {
                 child.castShadow = true;
@@ -80,23 +70,7 @@ export function Model({ position, rotation, scale, ...rest }) {
   return (
     <Safe.group ref={group} position={position} rotation={rotation} scale={scale}>
        {scene && <Safe.primitive object={scene} />}
-       
-       {/* 
-         Soft Shadow
-         Position: -1.19 (Just above grid at -1.2 to avoid z-fighting)
-         Opacity: 0.6 (Soft)
-         Blur: 2 (Diffuse)
-         Far: 1.5 (Limit vertical range so it doesn't catch floor when model floats high)
-       */}
-       <SafeContactShadows 
-         position={[0, -1.19, 0]} 
-         opacity={0.6} 
-         scale={10} 
-         blur={2} 
-         far={1.5} 
-         resolution={512}
-         color="#000000"
-       />
+       {/* Shadow removed as requested */}
     </Safe.group>
   );
 }
