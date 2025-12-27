@@ -35,8 +35,8 @@ export const SurroundingSpace = () => {
 
       {/* Large enclosing wireframe sphere */}
       <Safe.mesh scale={10}>
-        <sphereGeometry args={[1, 32, 32]} />
-        <meshBasicMaterial color="#f0f0f0" wireframe transparent opacity={0.1} />
+        <Safe.sphereGeometry args={[1, 32, 32]} />
+        <Safe.meshBasicMaterial color="#f0f0f0" wireframe transparent opacity={0.1} />
       </Safe.mesh>
     </Safe.group>
   );
