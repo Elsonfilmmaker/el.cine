@@ -10,6 +10,9 @@ const HandTracker = ({ onReady }) => {
   const [status, setStatus] = useState("Initializing Vision Engine...");
   const [error, setError] = useState(null);
   
+  // Hold the stream temporarily until the video element is mounted
+  const streamRef = useRef(null);
+
   const { setRotation, setScale, setExploding } = useStore();
   const lastVideoTime = useRef(-1);
   const requestRef = useRef();
@@ -57,18 +60,23 @@ const HandTracker = ({ onReady }) => {
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        videoRef.current.addEventListener('loadeddata', predictWebcam);
-        setPermissionGranted(true);
-        setStatus("Tracking Active");
-        if(onReady) onReady();
-      }
+      streamRef.current = stream; // Store stream
+      setPermissionGranted(true); // This will unmount the overlay and mount the video
+      setStatus("Tracking Active");
+      if(onReady) onReady();
     } catch (err) {
       console.error("Camera denied:", err);
       setError("Camera access denied. Please allow camera access.");
     }
   };
+
+  // Attach stream to video element once it mounts
+  useEffect(() => {
+      if (permissionGranted && videoRef.current && streamRef.current) {
+          videoRef.current.srcObject = streamRef.current;
+          videoRef.current.addEventListener('loadeddata', predictWebcam);
+      }
+  }, [permissionGranted]);
 
   const predictWebcam = () => {
     if (!landmarkerRef.current || !videoRef.current) return;
@@ -129,30 +137,32 @@ const HandTracker = ({ onReady }) => {
   }, []);
 
   return (
-    <div className="fixed z-50 bottom-5 right-5 pointer-events-none">
-       {/* Small Video Feed */}
+    <>
+       {/* Small Video Feed - Only visible when permission granted */}
        <AnimatePresence>
          {permissionGranted && (
-           <motion.div 
-            initial={{ opacity: 0, scale: 0 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="relative overflow-hidden rounded-full border-2 border-white/20 shadow-2xl w-32 h-32 md:w-48 md:h-48 backdrop-blur-sm bg-black/50"
-           >
-             <video 
-               ref={videoRef}
-               autoPlay 
-               playsInline
-               muted
-               className="absolute w-full h-full object-cover transform -scale-x-100" 
-             />
-             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div className="text-[10px] text-white/50 font-mono">VISION FEED</div>
-             </div>
-           </motion.div>
+           <div className="fixed z-50 bottom-5 right-5 pointer-events-none">
+            <motion.div 
+                initial={{ opacity: 0, scale: 0 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="relative overflow-hidden rounded-full border-2 border-white/20 shadow-2xl w-32 h-32 md:w-48 md:h-48 backdrop-blur-sm bg-black/50"
+            >
+                <video 
+                ref={videoRef}
+                autoPlay 
+                playsInline
+                muted
+                className="absolute w-full h-full object-cover transform -scale-x-100" 
+                />
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div className="text-[10px] text-white/50 font-mono">VISION FEED</div>
+                </div>
+            </motion.div>
+           </div>
          )}
        </AnimatePresence>
 
-       {/* Start Button Overlay */}
+       {/* Start Button Overlay - Hides when permission granted */}
        {!permissionGranted && (
           <div className="fixed inset-0 flex items-center justify-center bg-black/80 z-[60] pointer-events-auto backdrop-blur-md">
             <div className="text-center max-w-md p-6">
@@ -189,7 +199,7 @@ const HandTracker = ({ onReady }) => {
             </div>
           </div>
        )}
-    </div>
+    </>
   );
 };
 
