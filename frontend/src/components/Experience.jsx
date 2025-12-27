@@ -14,6 +14,7 @@ const Experience = () => {
             dpr={[1, 1.5]}
             gl={{ antialias: true, toneMapping: 3 }}
             style={{ background: '#111' }}
+            // Explicitly disable events we don't need if that helps, but main fix is in Model
         >
             <PerspectiveCamera makeDefault position={[0, 0, 4]} fov={50} />
             
