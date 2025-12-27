@@ -13,14 +13,26 @@ const SafePerspectiveCamera = sanitize(PerspectiveCamera);
 const SafeEnvironment = sanitize(Environment);
 
 const Experience = () => {
-  // OPTIMIZATION: Use selector to avoid re-rendering on every rotation/scale update
-  // Only re-render when lightIntensity changes
+  // Selectors
   const lightIntensity = useStore((state) => state.lightIntensity);
   const setLightIntensity = useStore((state) => state.setLightIntensity);
+  const envBrightness = useStore((state) => state.envBrightness);
+  const setEnvBrightness = useStore((state) => state.setEnvBrightness);
+
+  // Dynamic background color based on envBrightness
+  // Map 1.0 -> #f5f5f7 (245, 245, 247)
+  // Map 0.0 -> #1a1a1a (26, 26, 26)
+  // Simple interpolation:
+  const getBgColor = (b) => {
+      const v = Math.round(26 + (245 - 26) * b);
+      return `rgb(${v}, ${v}, ${v})`; // Slightly cool gray can be achieved by adding offset to B channel if needed
+  };
 
   return (
-    // Apple-style light background
-    <div className="w-full h-screen bg-[#f5f5f7] text-[#1d1d1f] overflow-hidden relative selection:bg-black/10">
+    <div 
+        className="w-full h-screen text-[#1d1d1f] overflow-hidden relative selection:bg-black/10 transition-colors duration-300"
+        style={{ backgroundColor: getBgColor(envBrightness) }}
+    >
       
       <ErrorBoundary>
         <Canvas 
@@ -30,7 +42,7 @@ const Experience = () => {
         >
             <SafePerspectiveCamera makeDefault position={[0, 0, 3]} fov={50} />
             
-            {/* Studio lighting for clean look */}
+            {/* Studio lighting */}
             <SafeEnvironment preset="studio" environmentIntensity={lightIntensity} />
             
             <Safe.ambientLight intensity={0.8 * lightIntensity} />
@@ -42,13 +54,11 @@ const Experience = () => {
                 castShadow 
                 shadow-mapSize={[1024, 1024]}
             />
-            {/* Fill light from the other side */}
+            {/* Fill light */}
             <Safe.directionalLight position={[-5, 5, -5]} intensity={0.5 * lightIntensity} />
 
-            {/* Fixed Environment Space */}
             <SurroundingSpace />
 
-            {/* Interactive Model */}
             <Suspense fallback={null}>
                 <Model position={[0, 0, 0]} />
             </Suspense>
@@ -66,18 +76,20 @@ const Experience = () => {
 
       {/* Controls Overlay */}
       <div className="absolute top-10 left-10 pointer-events-none opacity-60">
-        <h3 className="font-bold text-sm tracking-widest uppercase mb-2">Controls</h3>
-        <ul className="space-y-1 text-xs font-mono text-gray-500">
+        <h3 className="font-bold text-sm tracking-widest uppercase mb-2" style={{ color: envBrightness < 0.5 ? 'white' : '#6b7280' }}>Controls</h3>
+        <ul className="space-y-1 text-xs font-mono" style={{ color: envBrightness < 0.5 ? '#9ca3af' : '#6b7280' }}>
             <li>• MOVE HAND → ROTATE</li>
             <li>• PINCH → ZOOM</li>
             <li>• SPREAD → SPIN</li>
         </ul>
       </div>
 
-      {/* Lighting Control */}
+      {/* Settings Panel */}
       <div className="absolute top-10 right-10 w-64 pointer-events-auto bg-white/50 backdrop-blur-md p-4 rounded-2xl shadow-sm border border-white/20">
+        
+        {/* Light Slider */}
         <div className="flex justify-between items-center mb-2">
-            <h3 className="font-bold text-xs tracking-widest uppercase text-gray-500">Lighting</h3>
+            <h3 className="font-bold text-xs tracking-widest uppercase text-gray-500">Model Light</h3>
             <span className="text-xs font-mono text-gray-400">{Math.round(lightIntensity * 100)}%</span>
         </div>
         <Slider 
@@ -86,13 +98,27 @@ const Experience = () => {
             step={0.1} 
             value={[lightIntensity]}
             onValueChange={(val) => setLightIntensity(val[0])}
+            className="w-full mb-6"
+        />
+
+        {/* Environment Slider */}
+        <div className="flex justify-between items-center mb-2">
+            <h3 className="font-bold text-xs tracking-widest uppercase text-gray-500">Space Brightness</h3>
+            <span className="text-xs font-mono text-gray-400">{Math.round(envBrightness * 100)}%</span>
+        </div>
+        <Slider 
+            defaultValue={[1]} 
+            max={1} 
+            step={0.05} 
+            value={[envBrightness]}
+            onValueChange={(val) => setEnvBrightness(val[0])}
             className="w-full"
         />
       </div>
 
       <div className="absolute bottom-10 left-10 pointer-events-none">
-        <h2 className="text-xl font-bold tracking-tighter">Vision Pro</h2>
-        <p className="text-gray-500 text-sm">Interactive 3D Preview</p>
+        <h2 className="text-xl font-bold tracking-tighter" style={{ color: envBrightness < 0.5 ? 'white' : '#1d1d1f' }}>Vision Pro</h2>
+        <p className="text-sm" style={{ color: envBrightness < 0.5 ? '#9ca3af' : '#6b7280' }}>Interactive 3D Preview</p>
       </div>
 
     </div>
