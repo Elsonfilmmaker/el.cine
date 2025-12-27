@@ -19,15 +19,16 @@ const Experience = () => {
             gl={{ antialias: true, toneMapping: 3 }}
             style={{ background: '#111' }}
         >
-            <SafePerspectiveCamera makeDefault position={[0, 0, 4]} fov={50} />
+            <SafePerspectiveCamera makeDefault position={[0, 0, 3]} fov={50} />
             
-            <SafeEnvironment preset="city" />
+            <SafeEnvironment preset="studio" />
             
-            <Safe.ambientLight intensity={0.5} />
-            <Safe.spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={1} />
+            <Safe.ambientLight intensity={1} />
+            <Safe.spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={2} />
+            <Safe.directionalLight position={[-5, 5, 5]} intensity={1} />
 
             <Suspense fallback={null}>
-                <Model position={[0, -0.5, 0]} />
+                <Model position={[0, 0, 0]} />
             </Suspense>
         </Canvas>
       </ErrorBoundary>
