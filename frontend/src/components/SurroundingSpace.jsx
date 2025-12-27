@@ -1,9 +1,10 @@
 import React from 'react';
 import { Grid, Sparkles } from '@react-three/drei';
-import { Safe } from '../utils/sanitize';
+import { sanitize, Safe } from '../utils/sanitize';
 
-const SafeGrid = (props) => <Grid {...props} />;
-const SafeSparkles = (props) => <Sparkles {...props} />;
+// Sanitize functional components from Drei to strip injected debug props
+const SafeGrid = sanitize(Grid);
+const SafeSparkles = sanitize(Sparkles);
 
 export const SurroundingSpace = () => {
   return (
@@ -32,7 +33,7 @@ export const SurroundingSpace = () => {
         color="#888888"
       />
 
-      {/* Optional: Large enclosing wireframe sphere for "space" volume feeling */}
+      {/* Large enclosing wireframe sphere */}
       <Safe.mesh scale={10}>
         <sphereGeometry args={[1, 32, 32]} />
         <meshBasicMaterial color="#f0f0f0" wireframe transparent opacity={0.1} />
