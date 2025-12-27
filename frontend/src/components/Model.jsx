@@ -1,8 +1,9 @@
 import React, { useRef } from 'react';
-import { Gltf } from '@react-three/drei';
+import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import useStore from '../store/useStore';
 import * as THREE from 'three';
+import { Safe } from '../utils/sanitize';
 
 export function Model({ position, rotation, scale, ...rest }) {
   const group = useRef();
@@ -12,6 +13,9 @@ export function Model({ position, rotation, scale, ...rest }) {
   
   // Base position y to oscillate around
   const baseY = position?.[1] || 0;
+
+  // Load the GLTF safely
+  const { scene } = useGLTF('/models/vision-pro.gltf');
 
   useFrame((state, delta) => {
     if (!group.current) return;
@@ -37,13 +41,11 @@ export function Model({ position, rotation, scale, ...rest }) {
     }
   });
 
-  // Explicitly extract only safe props to pass to the group
-  // We DO NOT pass '...rest' to the group because React 19/DevTools might inject
-  // props like 'x-line-number' which R3F tries to apply as nested properties (x.line.number), causing crashes.
-  
   return (
-    <group ref={group} position={position} rotation={rotation} scale={scale}>
-      <Gltf src="/models/vision-pro.gltf" />
-    </group>
+    <Safe.group ref={group} position={position} rotation={rotation} scale={scale}>
+       {scene && <Safe.primitive object={scene} />}
+    </Safe.group>
   );
 }
+
+useGLTF.preload('/models/vision-pro.gltf');
