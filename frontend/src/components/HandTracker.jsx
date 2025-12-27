@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { HandLandmarker, FilesetResolver } from '@mediapipe/tasks-vision';
 import useStore from '../store/useStore';
 import { motion, AnimatePresence } from 'framer-motion';
+import { initSession, logEvent } from '../utils/api';
 
 const HandTracker = ({ onReady }) => {
   const videoRef = useRef(null);
@@ -12,6 +13,9 @@ const HandTracker = ({ onReady }) => {
   
   // Hold the stream temporarily until the video element is mounted
   const streamRef = useRef(null);
+  
+  // Debounce analytics
+  const lastLogTime = useRef(0);
 
   const { setRotation, setScale, setExploding } = useStore();
   const lastVideoTime = useRef(-1);
@@ -60,9 +64,13 @@ const HandTracker = ({ onReady }) => {
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      streamRef.current = stream; // Store stream
-      setPermissionGranted(true); // This will unmount the overlay and mount the video
+      streamRef.current = stream; 
+      setPermissionGranted(true); 
       setStatus("Tracking Active");
+      
+      // Init Backend Session
+      initSession();
+      
       if(onReady) onReady();
     } catch (err) {
       console.error("Camera denied:", err);
@@ -124,6 +132,18 @@ const HandTracker = ({ onReady }) => {
       const d = Math.hypot(landmarks[idx].x - wrist.x, landmarks[idx].y - wrist.y);
       return d > 0.3; 
     });
+
+    // Logging Logic (Debounced)
+    const now = Date.now();
+    if (now - lastLogTime.current > 2000) { // Log every 2s max
+        if (isSpread) {
+            logEvent('gesture', 'explode');
+            lastLogTime.current = now;
+        } else if (distance < 0.05) {
+             logEvent('gesture', 'pinch');
+             lastLogTime.current = now;
+        }
+    }
 
     if (isSpread) {
         setExploding(true);
