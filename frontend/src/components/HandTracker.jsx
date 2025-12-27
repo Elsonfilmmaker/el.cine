@@ -11,13 +11,14 @@ const HandTracker = ({ onReady }) => {
   const [status, setStatus] = useState("Initializing Vision Engine...");
   const [error, setError] = useState(null);
   
-  // Hold the stream temporarily until the video element is mounted
   const streamRef = useRef(null);
-  
-  // Debounce analytics
   const lastLogTime = useRef(0);
 
-  const { setRotation, setScale, setExploding } = useStore();
+  // OPTIMIZATION: Select actions individually to avoid re-renders on state changes
+  const setRotation = useStore((state) => state.setRotation);
+  const setScale = useStore((state) => state.setScale);
+  const setExploding = useStore((state) => state.setExploding);
+
   const lastVideoTime = useRef(-1);
   const requestRef = useRef();
   const landmarkerRef = useRef(null);
@@ -67,10 +68,7 @@ const HandTracker = ({ onReady }) => {
       streamRef.current = stream; 
       setPermissionGranted(true); 
       setStatus("Tracking Active");
-      
-      // Init Backend Session
       initSession();
-      
       if(onReady) onReady();
     } catch (err) {
       console.error("Camera denied:", err);
@@ -78,7 +76,6 @@ const HandTracker = ({ onReady }) => {
     }
   };
 
-  // Attach stream to video element once it mounts
   useEffect(() => {
       if (permissionGranted && videoRef.current && streamRef.current) {
           videoRef.current.srcObject = streamRef.current;
@@ -108,7 +105,6 @@ const HandTracker = ({ onReady }) => {
   };
 
   const processGestures = (landmarks) => {
-    // 1. Rotation (Palm Center)
     const palmX = landmarks[9].x; 
     const palmY = landmarks[9].y;
 
@@ -117,7 +113,6 @@ const HandTracker = ({ onReady }) => {
     
     setRotation([rotX, rotY, 0]);
 
-    // 2. Zoom (Pinch: Thumb Tip 4 - Index Tip 8)
     const thumbTip = landmarks[4];
     const indexTip = landmarks[8];
     const distance = Math.hypot(thumbTip.x - indexTip.x, thumbTip.y - indexTip.y);
@@ -125,7 +120,6 @@ const HandTracker = ({ onReady }) => {
     const zoomFactor = Math.max(0.5, Math.min(2.5, (distance / 0.15) * 1.5));
     setScale(zoomFactor);
 
-    // 3. Explode (Open Palm)
     const wrist = landmarks[0];
     const tips = [8, 12, 16, 20];
     const isSpread = tips.every(idx => {
@@ -133,9 +127,8 @@ const HandTracker = ({ onReady }) => {
       return d > 0.3; 
     });
 
-    // Logging Logic (Debounced)
     const now = Date.now();
-    if (now - lastLogTime.current > 2000) { // Log every 2s max
+    if (now - lastLogTime.current > 2000) { 
         if (isSpread) {
             logEvent('gesture', 'explode');
             lastLogTime.current = now;
@@ -158,7 +151,6 @@ const HandTracker = ({ onReady }) => {
 
   return (
     <>
-       {/* Small Video Feed - Only visible when permission granted */}
        <AnimatePresence>
          {permissionGranted && (
            <div className="fixed z-50 bottom-5 right-5 pointer-events-none">
@@ -182,7 +174,6 @@ const HandTracker = ({ onReady }) => {
          )}
        </AnimatePresence>
 
-       {/* Start Button Overlay - Hides when permission granted */}
        {!permissionGranted && (
           <div className="fixed inset-0 flex items-center justify-center bg-black/80 z-[60] pointer-events-auto backdrop-blur-md">
             <div className="text-center max-w-md p-6">
