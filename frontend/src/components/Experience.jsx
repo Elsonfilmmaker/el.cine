@@ -10,28 +10,24 @@ const Experience = () => {
     <div className="w-full h-screen bg-neutral-950 text-white overflow-hidden relative selection:bg-white/20">
       
       <ErrorBoundary>
-        {/* 3D Canvas */}
         <Canvas 
-            shadows 
             dpr={[1, 1.5]}
             gl={{ antialias: true, toneMapping: 3 }}
             style={{ background: '#111' }}
         >
             <PerspectiveCamera makeDefault position={[0, 0, 4]} fov={50} />
             
-            {/* Lighting Environment */}
             <Environment preset="city" />
             
             <ambientLight intensity={0.5} />
-            <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={1} castShadow />
+            <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={1} />
 
             <Suspense fallback={null}>
-            <Model position={[0, -0.5, 0]} />
+                <Model position={[0, -0.5, 0]} />
             </Suspense>
         </Canvas>
       </ErrorBoundary>
       
-      {/* Standard Loader Overlay from Drei */}
       <Loader 
         containerStyles={{ background: 'black' }}
         innerStyles={{ width: '40vw', height: '2px', background: '#333' }}
@@ -39,10 +35,8 @@ const Experience = () => {
         dataStyles={{ display: 'none' }}
       />
 
-      {/* Hand Tracking Logic & UI */}
       <HandTracker />
 
-      {/* Floating Instructions */}
       <div className="absolute top-10 left-10 pointer-events-none opacity-60">
         <h3 className="font-bold text-sm tracking-widest uppercase mb-2">Controls</h3>
         <ul className="space-y-1 text-xs font-mono">
