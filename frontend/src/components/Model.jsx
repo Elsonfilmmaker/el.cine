@@ -1,14 +1,15 @@
 import React, { useRef, useEffect } from 'react';
-import { useGLTF, ContactShadows } from '@react-three/drei';
+import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import useStore from '../store/useStore';
 import * as THREE from 'three';
 import { Safe, sanitize } from '../utils/sanitize';
 
-const SafeContactShadows = sanitize(ContactShadows);
-
 export function Model({ position, rotation, scale, ...rest }) {
   const group = useRef();
+  
+  // Zustand State
+  const { rotation: storeRotation, scale: storeScale, isExploding } = useStore.getState();
   
   // Base position y to oscillate around
   const baseY = position?.[1] || 0;
@@ -19,7 +20,7 @@ export function Model({ position, rotation, scale, ...rest }) {
   // Auto-scaling logic
   useEffect(() => {
     if (scene) {
-        // Enable shadows on all meshes
+        // Enable shadows on all meshes (Self-shadowing on the model itself)
         scene.traverse((child) => {
             if (child.isMesh) {
                 child.castShadow = true;
@@ -45,7 +46,7 @@ export function Model({ position, rotation, scale, ...rest }) {
   useFrame((state, delta) => {
     if (!group.current) return;
 
-    // Transient update: Read state directly without triggering re-render
+    // Transient update for performance
     const { rotation: storeRotation, scale: storeScale, isExploding } = useStore.getState();
 
     // Smooth Rotation
@@ -72,7 +73,7 @@ export function Model({ position, rotation, scale, ...rest }) {
   return (
     <Safe.group ref={group} position={position} rotation={rotation} scale={scale}>
        {scene && <Safe.primitive object={scene} />}
-       <SafeContactShadows position={[0, -1.2, 0]} opacity={0.4} scale={10} blur={2.5} far={4} />
+       {/* ContactShadows removed to prevent flickering */}
     </Safe.group>
   );
 }
