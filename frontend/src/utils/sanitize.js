@@ -1,15 +1,16 @@
 import React from 'react';
 
 // HOC to strip "x-line-number" and other debug props
+// We use React.createElement to bypass JSX-based source map injection
 export function sanitize(Component) {
   return React.forwardRef((props, ref) => {
     const safeProps = { ...props };
     delete safeProps['x-line-number'];
     delete safeProps['data-source']; 
     
-    // If Component is a string (intrinsic), we just return it with safe props
-    // If it's a function/class, we render it
-    return <Component ref={ref} {...safeProps} />;
+    if (ref) safeProps.ref = ref;
+
+    return React.createElement(Component, safeProps);
   });
 }
 
