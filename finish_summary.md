@@ -1,7 +1,7 @@
-## Final Adjustments
-- **Position Fixed**: Disabled hand-tracking translation control. The model is now centered at `[0, -0.5, 0]` to sit realistically on the floor grid.
-- **Shadows**: 
-  - Restored `ContactShadows` (sanitized) attached to the Model group.
-  - Positioned the shadow plane at relative `Y=-0.7` so it aligns perfectly with the environment grid at `Y=-1.2`.
-  - Tuned opacity to `0.4` for a soft, realistic look without flickering.
-- **Status**: Visuals and interactions are polished. Ready for launch.
+## Soft Shadows Implemented
+- **Configuration**: Enhanced shadow softness by:
+  1. Setting `Canvas` `shadows="soft"` (PCFSoftShadowMap).
+  2. Adding `shadow-radius={10}` to the main `SpotLight` to blur edges.
+  3. Setting `penumbra={1}` for a softer light cone falloff.
+- **Ground**: Shadows are cast onto the fixed `shadowMaterial` plane in `SurroundingSpace`, ensuring they stay grounded even when the camera moves.
+- **Status**: Visuals are now extremely polished with cinematic, soft lighting. Ready for launch.
