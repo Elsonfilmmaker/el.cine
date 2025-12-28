@@ -1,4 +1,4 @@
-import React, { Suspense, useMemo } from 'react';
+import React, { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Environment, Loader, PerspectiveCamera } from '@react-three/drei';
 import { Model } from './Model';
@@ -14,11 +14,10 @@ import { Play, Pause } from 'lucide-react';
 const SafePerspectiveCamera = sanitize(PerspectiveCamera);
 const SafeEnvironment = sanitize(Environment);
 
-// Define static props outside component to prevent re-creation
+// Define static props outside component
 const MODEL_POSITION = [0, 0, 0];
 
 const Experience = () => {
-  // Selectors
   const lightIntensity = useStore((state) => state.lightIntensity);
   const setLightIntensity = useStore((state) => state.setLightIntensity);
   const envBrightness = useStore((state) => state.envBrightness);
@@ -39,6 +38,7 @@ const Experience = () => {
       
       <ErrorBoundary>
         <Canvas 
+            shadows
             dpr={[1, 1.5]}
             gl={{ antialias: true, toneMapping: 3 }}
             style={{ background: 'transparent' }}
@@ -47,21 +47,22 @@ const Experience = () => {
             
             <SafeEnvironment preset="studio" environmentIntensity={lightIntensity} />
             
-            <Safe.ambientLight intensity={0.8 * lightIntensity} />
+            <Safe.ambientLight intensity={0.5 * lightIntensity} />
             <Safe.spotLight 
-                position={[10, 10, 10]} 
-                angle={0.15} 
+                position={[5, 10, 5]} 
+                angle={0.3} 
                 penumbra={1} 
-                intensity={1 * lightIntensity} 
+                intensity={2 * lightIntensity} 
                 castShadow 
-                shadow-mapSize={[1024, 1024]}
+                shadow-mapSize={[2048, 2048]}
+                shadow-bias={-0.0001}
             />
+            {/* Additional fill light that doesn't cast shadow to soften things */}
             <Safe.directionalLight position={[-5, 5, -5]} intensity={0.5 * lightIntensity} />
 
             <SurroundingSpace />
 
             <Suspense fallback={null}>
-                {/* Use static constant for position to ensure React.memo works */}
                 <Model position={MODEL_POSITION} />
             </Suspense>
         </Canvas>
