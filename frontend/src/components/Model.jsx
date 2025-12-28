@@ -1,10 +1,12 @@
 import React, { useRef, useEffect } from 'react';
-import { useGLTF, useAnimations } from '@react-three/drei';
+import { useGLTF, useAnimations, ContactShadows } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import useStore from '../store/useStore';
 import * as THREE from 'three';
 import { damp3 } from 'maath/easing';
-import { Safe } from '../utils/sanitize';
+import { Safe, sanitize } from '../utils/sanitize';
+
+const SafeContactShadows = sanitize(ContactShadows);
 
 // Wrap in React.memo to prevent re-renders
 export const Model = React.memo(function Model({ position, rotation, scale, ...rest }) {
@@ -27,7 +29,6 @@ export const Model = React.memo(function Model({ position, rotation, scale, ...r
     if (scene) {
         scene.traverse((child) => {
             if (child.isMesh) {
-                // IMPORTANT: Model casts shadow onto the environment
                 child.castShadow = true;
                 child.receiveShadow = true; 
             }
@@ -72,7 +73,8 @@ export const Model = React.memo(function Model({ position, rotation, scale, ...r
     const { rotation: targetRot, scale: targetScale, isExploding } = useStore.getState();
 
     // Smooth Rotation
-    damp3(group.current.rotation, [targetRot[0], targetRot[1], targetRot[2]], 0.2, delta);
+    // Increased damp time to 0.25 for smoother, less jittery feel
+    damp3(group.current.rotation, [targetRot[0], targetRot[1], targetRot[2]], 0.25, delta);
     
     // Smooth Scale
     const currentScale = group.current.scale.x;
@@ -87,8 +89,16 @@ export const Model = React.memo(function Model({ position, rotation, scale, ...r
   return (
     <Safe.group ref={group} rotation={rotation} scale={scale}>
        {scene && <Safe.primitive object={scene} />}
-       {/* Removed ContactShadows here to avoid flickering/z-fighting. 
-           We use a fixed receiver plane in SurroundingSpace now. */}
+       
+       <SafeContactShadows 
+         position={[0, -0.69, 0]} 
+         opacity={0.4} 
+         scale={10} 
+         blur={2.5} 
+         far={1.5} 
+         resolution={512}
+         color="#000000"
+       />
     </Safe.group>
   );
 });
