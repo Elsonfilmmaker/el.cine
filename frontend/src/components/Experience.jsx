@@ -8,6 +8,8 @@ import ErrorBoundary from './ErrorBoundary';
 import { sanitize, Safe } from '../utils/sanitize';
 import useStore from '../store/useStore';
 import { Slider } from './ui/slider';
+import { Button } from './ui/button';
+import { Play, Pause } from 'lucide-react';
 
 const SafePerspectiveCamera = sanitize(PerspectiveCamera);
 const SafeEnvironment = sanitize(Environment);
@@ -18,14 +20,12 @@ const Experience = () => {
   const setLightIntensity = useStore((state) => state.setLightIntensity);
   const envBrightness = useStore((state) => state.envBrightness);
   const setEnvBrightness = useStore((state) => state.setEnvBrightness);
+  const isPlaying = useStore((state) => state.isPlaying);
+  const setIsPlaying = useStore((state) => state.setIsPlaying);
 
-  // Dynamic background color based on envBrightness
-  // Map 1.0 -> #f5f5f7 (245, 245, 247)
-  // Map 0.0 -> #1a1a1a (26, 26, 26)
-  // Simple interpolation:
   const getBgColor = (b) => {
       const v = Math.round(26 + (245 - 26) * b);
-      return `rgb(${v}, ${v}, ${v})`; // Slightly cool gray can be achieved by adding offset to B channel if needed
+      return `rgb(${v}, ${v}, ${v})`; 
   };
 
   return (
@@ -42,7 +42,6 @@ const Experience = () => {
         >
             <SafePerspectiveCamera makeDefault position={[0, 0, 3]} fov={50} />
             
-            {/* Studio lighting */}
             <SafeEnvironment preset="studio" environmentIntensity={lightIntensity} />
             
             <Safe.ambientLight intensity={0.8 * lightIntensity} />
@@ -54,7 +53,6 @@ const Experience = () => {
                 castShadow 
                 shadow-mapSize={[1024, 1024]}
             />
-            {/* Fill light */}
             <Safe.directionalLight position={[-5, 5, -5]} intensity={0.5 * lightIntensity} />
 
             <SurroundingSpace />
@@ -87,6 +85,20 @@ const Experience = () => {
       {/* Settings Panel */}
       <div className="absolute top-10 right-10 w-64 pointer-events-auto bg-white/50 backdrop-blur-md p-4 rounded-2xl shadow-sm border border-white/20">
         
+        {/* Animation Toggle */}
+        <div className="flex items-center justify-between mb-6">
+            <h3 className="font-bold text-xs tracking-widest uppercase text-gray-500">Animation</h3>
+            <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => setIsPlaying(!isPlaying)}
+                className="h-8 gap-2 bg-white/50 hover:bg-white"
+            >
+                {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                {isPlaying ? 'Pause' : 'Play'}
+            </Button>
+        </div>
+
         {/* Light Slider */}
         <div className="flex justify-between items-center mb-2">
             <h3 className="font-bold text-xs tracking-widest uppercase text-gray-500">Model Light</h3>
