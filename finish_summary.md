@@ -1,7 +1,6 @@
-## Soft Shadows Implemented
-- **Configuration**: Enhanced shadow softness by:
-  1. Setting `Canvas` `shadows="soft"` (PCFSoftShadowMap).
-  2. Adding `shadow-radius={10}` to the main `SpotLight` to blur edges.
-  3. Setting `penumbra={1}` for a softer light cone falloff.
-- **Ground**: Shadows are cast onto the fixed `shadowMaterial` plane in `SurroundingSpace`, ensuring they stay grounded even when the camera moves.
-- **Status**: Visuals are now extremely polished with cinematic, soft lighting. Ready for launch.
+## Final Polish - Ambient Occlusion
+- **Enhancement**: Added `EffectComposer` and `N8AO` (Ambient Occlusion) to the scene.
+- **Visuals**: This adds "inner soft shadows" to the model crevices, significantly increasing realism and depth.
+- **Safety**: Wrapped post-processing components in `sanitize` to ensure robustness against injected props.
+- **Config**: Disabled default AA in Canvas (handled by composer usually, though N8AO works with it).
+- **Status**: Visual fidelity maxed out. Ready for launch.
