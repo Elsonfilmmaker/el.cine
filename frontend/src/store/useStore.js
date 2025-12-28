@@ -1,14 +1,19 @@
 import { create } from 'zustand';
 
 const useStore = create((set) => ({
+  // Model state
+  position: [0, 0, 0], // Added position for translation control
   rotation: [0, 0, 0],
   scale: 1,
   isExploding: false,
-  isPlaying: false, // New state for model animation
+  isPlaying: false, 
+  
+  // Environment state
   lightIntensity: 1.0, 
   envBrightness: 1.0, 
   
   // Actions
+  setPosition: (pos) => set({ position: pos }),
   setRotation: (rot) => set({ rotation: rot }),
   setScale: (s) => set({ scale: s }),
   setExploding: (state) => set({ isExploding: state }),
