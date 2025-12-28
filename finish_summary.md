@@ -1,5 +1,7 @@
-## Final Features - Position Control & Smoothing
-- **Position Control**: Added explicit X/Y translation control mapped to hand position. Moving hand left/right moves the model accordingly.
-- **Jitter Fix**: Implemented `maath/easing` (`damp3`) in `Model.jsx` instead of simple `lerp`. This provides much smoother, framerate-independent smoothing for noisy webcam data.
-- **Rotation**: Adjusted rotation to be a subtle "tilt" effect based on position, enhancing the 3D feel without being disorienting.
-- **Status**: App is fully interactive, smooth, and robust. Ready for launch.
+## Final Adjustments
+- **Position Fixed**: Disabled hand-tracking translation control. The model is now centered at `[0, -0.5, 0]` to sit realistically on the floor grid.
+- **Shadows**: 
+  - Restored `ContactShadows` (sanitized) attached to the Model group.
+  - Positioned the shadow plane at relative `Y=-0.7` so it aligns perfectly with the environment grid at `Y=-1.2`.
+  - Tuned opacity to `0.4` for a soft, realistic look without flickering.
+- **Status**: Visuals and interactions are polished. Ready for launch.
