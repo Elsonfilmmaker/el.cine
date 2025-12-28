@@ -15,7 +15,7 @@ const HandTracker = ({ onReady }) => {
   const lastLogTime = useRef(0);
 
   // OPTIMIZATION: Select actions individually
-  const setPosition = useStore((state) => state.setPosition);
+  // Removed setPosition to keep model centered
   const setRotation = useStore((state) => state.setRotation);
   const setScale = useStore((state) => state.setScale);
   const setExploding = useStore((state) => state.setExploding);
@@ -110,27 +110,20 @@ const HandTracker = ({ onReady }) => {
     const palmX = landmarks[9].x; 
     const palmY = landmarks[9].y;
 
-    // 1. Position Control (Translation)
-    // Map 0..1 to -2.5..2.5 (X) and 1.5..-1.5 (Y - Inverted)
-    // Smoothing happens in Model.jsx via damping
-    const moveX = (palmX - 0.5) * 5; 
-    const moveY = -(palmY - 0.5) * 3; // Invert Y for screen mapping
-    setPosition([moveX, moveY, 0]);
-
-    // 2. Rotation Control (Tilt)
+    // 1. Rotation Control (Tilt)
     // Map slight tilt based on position to give 3D feel
     const rotY = (palmX - 0.5) * Math.PI; 
     const rotX = (palmY - 0.5) * Math.PI * 0.5; 
     setRotation([rotX, rotY, 0]);
 
-    // 3. Zoom (Pinch)
+    // 2. Zoom (Pinch)
     const thumbTip = landmarks[4];
     const indexTip = landmarks[8];
     const distance = Math.hypot(thumbTip.x - indexTip.x, thumbTip.y - indexTip.y);
     const zoomFactor = Math.max(0.5, Math.min(2.5, (distance / 0.15) * 1.5));
     setScale(zoomFactor);
 
-    // 4. Explode (Open Palm)
+    // 3. Explode (Open Palm)
     const wrist = landmarks[0];
     const tips = [8, 12, 16, 20];
     const isSpread = tips.every(idx => {
