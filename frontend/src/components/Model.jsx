@@ -1,23 +1,29 @@
 import React, { useRef, useEffect } from 'react';
-import { useGLTF } from '@react-three/drei';
+import { useGLTF, useAnimations } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import useStore from '../store/useStore';
 import * as THREE from 'three';
-import { Safe, sanitize } from '../utils/sanitize';
+import { Safe } from '../utils/sanitize';
 
 export function Model({ position, rotation, scale, ...rest }) {
   const group = useRef();
   
+  // Zustand State (Transient where possible, but reactive for animation toggle)
+  const isPlaying = useStore((state) => state.isPlaying);
+  
   // Base position y to oscillate around
   const baseY = position?.[1] || 0;
 
-  // Load the GLTF safely
-  const { scene } = useGLTF('/models/vision-pro.gltf', true);
+  // Load the GLTF safely (Enable draco just in case)
+  const { scene, animations } = useGLTF('/models/vision-pro.gltf', true);
+  
+  // Extract animations
+  const { actions, names } = useAnimations(animations, group);
 
   // Auto-scaling logic
   useEffect(() => {
     if (scene) {
-        // Enable shadows on all meshes (Self-shadowing only)
+        // Enable shadows on all meshes
         scene.traverse((child) => {
             if (child.isMesh) {
                 child.castShadow = true;
@@ -40,6 +46,21 @@ export function Model({ position, rotation, scale, ...rest }) {
     }
   }, [scene]);
 
+  // Handle Animation Playback
+  useEffect(() => {
+      if (actions && names.length > 0) {
+          // Play all animations if isPlaying is true
+          names.forEach(name => {
+              const action = actions[name];
+              if (isPlaying) {
+                  action.reset().fadeIn(0.5).play();
+              } else {
+                  action.fadeOut(0.5);
+              }
+          });
+      }
+  }, [isPlaying, actions, names]);
+
   useFrame((state, delta) => {
     if (!group.current) return;
 
@@ -57,7 +78,8 @@ export function Model({ position, rotation, scale, ...rest }) {
     const newScale = THREE.MathUtils.lerp(currentScale, targetScale, delta * 4);
     group.current.scale.setScalar(newScale);
     
-    // Manual Idle Float Animation (Sine wave)
+    // Manual Idle Float Animation (Sine wave) - Only if not animating intrinsically? 
+    // Usually idle float is fine on top of model animation unless it moves root.
     const t = state.clock.getElapsedTime();
     group.current.position.y = baseY + Math.sin(t * 1) * 0.1;
 
@@ -70,7 +92,6 @@ export function Model({ position, rotation, scale, ...rest }) {
   return (
     <Safe.group ref={group} position={position} rotation={rotation} scale={scale}>
        {scene && <Safe.primitive object={scene} />}
-       {/* Shadow removed as requested */}
     </Safe.group>
   );
 }
