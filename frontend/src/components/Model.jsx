@@ -22,13 +22,38 @@ export const Model = React.memo(function Model({ position, rotation, scale, ...r
   // Extract animations
   const { actions, names } = useAnimations(animations, group);
 
-  // Auto-scaling & Shadow Logic
+  // Auto-scaling, Shadow & Reflection Logic
   useEffect(() => {
     if (scene) {
         scene.traverse((child) => {
             if (child.isMesh) {
                 child.castShadow = true;
                 child.receiveShadow = true; 
+
+                // Enhance Glass Reflections
+                // Heuristic: Check if material name contains 'glass', 'lens' or if it is transparent
+                const matName = child.material.name ? child.material.name.toLowerCase() : '';
+                const meshName = child.name ? child.name.toLowerCase() : '';
+                
+                if (matName.includes('glass') || 
+                    meshName.includes('glass') || 
+                    child.material.transparent || 
+                    child.material.opacity < 1.0) {
+                    
+                    // Enable physical glass properties
+                    child.material.roughness = 0.05; // Almost perfect polish for sharp reflections
+                    child.material.metalness = 0.2;  // Slight metallic tint for stronger reflections
+                    child.material.envMapIntensity = 2.0; // Boost environment map reflection
+                    
+                    // If it supports transmission (MeshPhysicalMaterial), enable it for realistic glass
+                    if (child.material.isMeshStandardMaterial || child.material.isMeshPhysicalMaterial) {
+                        child.material.transmission = 0.95; // High transmission
+                        child.material.thickness = 0.5;     // Refraction volume
+                        child.material.ior = 1.5;           // Glass Index of Refraction
+                        child.material.transparent = true;
+                        child.material.opacity = 1;         // Transmission handles the see-through part
+                    }
+                }
             }
         });
 
@@ -86,7 +111,6 @@ export const Model = React.memo(function Model({ position, rotation, scale, ...r
   return (
     <Safe.group ref={group} rotation={rotation} scale={scale}>
        {scene && <Safe.primitive object={scene} />}
-       {/* ContactShadows removed to leave only the fixed ground shadow from SurroundingSpace */}
     </Safe.group>
   );
 });
