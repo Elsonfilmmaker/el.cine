@@ -1,17 +1,15 @@
-import React, { useRef, useEffect, useMemo } from 'react';
-import { useGLTF, useAnimations, ContactShadows } from '@react-three/drei';
+import React, { useRef, useEffect } from 'react';
+import { useGLTF, useAnimations } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import useStore from '../store/useStore';
 import * as THREE from 'three';
-import { Safe, sanitize } from '../utils/sanitize';
+import { Safe } from '../utils/sanitize';
 
-const SafeContactShadows = sanitize(ContactShadows);
-
-// Wrap in React.memo to prevent re-renders when parent (Experience) updates UI/Lighting
+// Wrap in React.memo to prevent re-renders
 export const Model = React.memo(function Model({ position, rotation, scale, ...rest }) {
   const group = useRef();
   
-  // Zustand State (Transient where possible)
+  // Zustand State
   const isPlaying = useStore((state) => state.isPlaying);
   
   // Base position y to oscillate around
@@ -23,13 +21,15 @@ export const Model = React.memo(function Model({ position, rotation, scale, ...r
   // Extract animations
   const { actions, names } = useAnimations(animations, group);
 
-  // Auto-scaling logic
+  // Auto-scaling & Shadow Logic
   useEffect(() => {
     if (scene) {
         scene.traverse((child) => {
             if (child.isMesh) {
                 child.castShadow = true;
-                child.receiveShadow = true;
+                // Model shouldn't receive its own shadow too much if it looks dirty, 
+                // but usually receiving self-shadows is good for realism.
+                child.receiveShadow = true; 
             }
         });
 
@@ -55,7 +55,6 @@ export const Model = React.memo(function Model({ position, rotation, scale, ...r
       names.forEach(name => {
           const action = actions[name];
           if (isPlaying) {
-              // Only play if not already running to prevent jitter on re-renders (double safety)
               if (!action.isRunning()) {
                   action.reset().fadeIn(0.5).play();
               }
@@ -68,7 +67,6 @@ export const Model = React.memo(function Model({ position, rotation, scale, ...r
   useFrame((state, delta) => {
     if (!group.current) return;
 
-    // Transient update
     const { rotation: storeRotation, scale: storeScale, isExploding } = useStore.getState();
 
     // Smooth Rotation
@@ -82,11 +80,10 @@ export const Model = React.memo(function Model({ position, rotation, scale, ...r
     const newScale = THREE.MathUtils.lerp(currentScale, targetScale, delta * 4);
     group.current.scale.setScalar(newScale);
     
-    // Manual Idle Float Animation (Sine wave)
+    // Manual Idle Float Animation
     const t = state.clock.getElapsedTime();
     group.current.position.y = baseY + Math.sin(t * 1) * 0.1;
 
-    // Explode Animation logic (Spin)
     if (isExploding) {
         group.current.rotation.y += delta * 10;
     }
@@ -95,15 +92,7 @@ export const Model = React.memo(function Model({ position, rotation, scale, ...r
   return (
     <Safe.group ref={group} position={position} rotation={rotation} scale={scale}>
        {scene && <Safe.primitive object={scene} />}
-       <SafeContactShadows 
-         position={[0, -1.19, 0]} 
-         opacity={0.6} 
-         scale={10} 
-         blur={2} 
-         far={1.5} 
-         resolution={512}
-         color="#000000"
-       />
+       {/* Removed ContactShadows to use physical scene shadows */}
     </Safe.group>
   );
 });
