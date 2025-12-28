@@ -1,5 +1,5 @@
-## Final Polish - R3F Crash Fixed
-- **Root Cause Identified**: Naked intrinsic elements (`<shadowMaterial>`, `<planeGeometry>`, `<sphereGeometry>`, `<meshBasicMaterial>`) in `SurroundingSpace.jsx` were receiving auto-injected `x-line-number` props from the build tool/DevTools. R3F crashed trying to apply these as nested properties.
-- **Fix**: Wrapped *every* intrinsic element in `SurroundingSpace.jsx` with the `Safe` proxy (e.g., `Safe.shadowMaterial`). This ensures props are sanitized before reaching Three.js.
-- **Verification**: The grep search confirmed these were the last remaining "naked" R3F elements. `Model.jsx` and `Experience.jsx` were already fully sanitized.
-- **Status**: App is now completely robust against prop injection crashes. Ready for launch.
+## Final Features - Position Control & Smoothing
+- **Position Control**: Added explicit X/Y translation control mapped to hand position. Moving hand left/right moves the model accordingly.
+- **Jitter Fix**: Implemented `maath/easing` (`damp3`) in `Model.jsx` instead of simple `lerp`. This provides much smoother, framerate-independent smoothing for noisy webcam data.
+- **Rotation**: Adjusted rotation to be a subtle "tilt" effect based on position, enhancing the 3D feel without being disorienting.
+- **Status**: App is fully interactive, smooth, and robust. Ready for launch.
