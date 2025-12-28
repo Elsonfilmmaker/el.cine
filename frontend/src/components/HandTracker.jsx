@@ -15,7 +15,6 @@ const HandTracker = ({ onReady }) => {
   const lastLogTime = useRef(0);
 
   // OPTIMIZATION: Select actions individually
-  // Removed setPosition to keep model centered
   const setRotation = useStore((state) => state.setRotation);
   const setScale = useStore((state) => state.setScale);
   const setExploding = useStore((state) => state.setExploding);
@@ -111,7 +110,6 @@ const HandTracker = ({ onReady }) => {
     const palmY = landmarks[9].y;
 
     // 1. Rotation Control (Tilt)
-    // Map slight tilt based on position to give 3D feel
     const rotY = (palmX - 0.5) * Math.PI; 
     const rotX = (palmY - 0.5) * Math.PI * 0.5; 
     setRotation([rotX, rotY, 0]);
@@ -161,7 +159,8 @@ const HandTracker = ({ onReady }) => {
             <motion.div 
                 initial={{ opacity: 0, scale: 0 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="relative overflow-hidden rounded-full border-2 border-white/20 shadow-2xl w-32 h-32 md:w-48 md:h-48 backdrop-blur-sm bg-black/50"
+                // Increased size: w-48 h-48 mobile, w-80 h-80 desktop
+                className="relative overflow-hidden rounded-full border-2 border-white/20 shadow-2xl w-48 h-48 md:w-80 md:h-80 backdrop-blur-sm bg-black/50"
             >
                 <video 
                 ref={videoRef}
