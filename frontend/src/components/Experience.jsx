@@ -1,7 +1,6 @@
 import React, { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Environment, Loader, PerspectiveCamera } from '@react-three/drei';
-import { EffectComposer, N8AO } from '@react-three/postprocessing';
 import { Model } from './Model';
 import { SurroundingSpace } from './SurroundingSpace';
 import HandTracker from './HandTracker';
@@ -14,8 +13,6 @@ import { Play, Pause } from 'lucide-react';
 
 const SafePerspectiveCamera = sanitize(PerspectiveCamera);
 const SafeEnvironment = sanitize(Environment);
-const SafeEffectComposer = sanitize(EffectComposer);
-const SafeN8AO = sanitize(N8AO);
 
 // Define static props outside component
 const MODEL_POSITION = [0, 0, 0];
@@ -43,7 +40,7 @@ const Experience = () => {
         <Canvas 
             shadows="soft"
             dpr={[1, 1.5]}
-            gl={{ antialias: false, toneMapping: 3, powerPreference: "high-performance" }} 
+            gl={{ antialias: true, toneMapping: 3 }} // Re-enabled antialias since postprocessing is removed
             style={{ background: 'transparent' }}
         >
             <SafePerspectiveCamera makeDefault position={[0, 0, 3]} fov={50} />
@@ -58,7 +55,7 @@ const Experience = () => {
                 penumbra={1} 
                 intensity={2 * lightIntensity} 
                 castShadow 
-                shadow-mapSize={[1024, 1024]} // Kept reasonable
+                shadow-mapSize={[1024, 1024]} 
                 shadow-bias={-0.0001}
                 shadow-radius={10}
             />
@@ -71,18 +68,7 @@ const Experience = () => {
                 <Model position={MODEL_POSITION} />
             </Suspense>
 
-            {/* Optimized Post-processing */}
-            <SafeEffectComposer disableNormalPass={false} frameBufferType={0}> {/* HalfFloatType = 0 if imported? Let's rely on default */}
-                <SafeN8AO 
-                    color="black"
-                    aoRadius={0.5} 
-                    intensity={3} 
-                    distanceFalloff={2} 
-                    screenSpaceRadius={true}
-                    halfRes={true} // CRITICAL: Significant performance boost
-                    quality="medium" // CRITICAL: Reduced from "high" to fix lag
-                />
-            </SafeEffectComposer>
+            {/* Post-processing removed as requested */}
         </Canvas>
       </ErrorBoundary>
       
