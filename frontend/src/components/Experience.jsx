@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Environment, Loader, PerspectiveCamera } from '@react-three/drei';
+import { EffectComposer, N8AO } from '@react-three/postprocessing';
 import { Model } from './Model';
 import { SurroundingSpace } from './SurroundingSpace';
 import HandTracker from './HandTracker';
@@ -13,6 +14,8 @@ import { Play, Pause } from 'lucide-react';
 
 const SafePerspectiveCamera = sanitize(PerspectiveCamera);
 const SafeEnvironment = sanitize(Environment);
+const SafeEffectComposer = sanitize(EffectComposer);
+const SafeN8AO = sanitize(N8AO);
 
 // Define static props outside component
 const MODEL_POSITION = [0, 0, 0];
@@ -38,9 +41,9 @@ const Experience = () => {
       
       <ErrorBoundary>
         <Canvas 
-            shadows="soft" // Explicitly set soft shadows (PCFSoftShadowMap)
+            shadows="soft"
             dpr={[1, 1.5]}
-            gl={{ antialias: true, toneMapping: 3 }}
+            gl={{ antialias: false, toneMapping: 3 }} // Disable antialias for postprocessing
             style={{ background: 'transparent' }}
         >
             <SafePerspectiveCamera makeDefault position={[0, 0, 3]} fov={50} />
@@ -49,16 +52,15 @@ const Experience = () => {
             
             <Safe.ambientLight intensity={0.5 * lightIntensity} />
             
-            {/* Main Spotlight with Soft Shadow settings */}
             <Safe.spotLight 
                 position={[5, 10, 5]} 
                 angle={0.3} 
-                penumbra={1} // High penumbra for soft light edge
+                penumbra={1} 
                 intensity={2 * lightIntensity} 
                 castShadow 
-                shadow-mapSize={[1024, 1024]} // Lower res slightly helps blur
+                shadow-mapSize={[1024, 1024]} 
                 shadow-bias={-0.0001}
-                shadow-radius={10} // Blurs the shadow edges significantly
+                shadow-radius={10}
             />
             
             <Safe.directionalLight position={[-5, 5, -5]} intensity={0.5 * lightIntensity} />
@@ -68,6 +70,19 @@ const Experience = () => {
             <Suspense fallback={null}>
                 <Model position={MODEL_POSITION} />
             </Suspense>
+
+            {/* Post-processing for Inner Shadows (Ambient Occlusion) */}
+            <SafeEffectComposer disableNormalPass={false}>
+                <SafeN8AO 
+                    color="black"
+                    aoRadius={0.5} 
+                    intensity={3} 
+                    distanceFalloff={2} 
+                    screenSpaceRadius={true}
+                    halfRes={false}
+                    quality="high"
+                />
+            </SafeEffectComposer>
         </Canvas>
       </ErrorBoundary>
       
