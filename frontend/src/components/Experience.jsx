@@ -38,7 +38,7 @@ const Experience = () => {
       
       <ErrorBoundary>
         <Canvas 
-            shadows
+            shadows="soft" // Explicitly set soft shadows (PCFSoftShadowMap)
             dpr={[1, 1.5]}
             gl={{ antialias: true, toneMapping: 3 }}
             style={{ background: 'transparent' }}
@@ -48,16 +48,19 @@ const Experience = () => {
             <SafeEnvironment preset="studio" environmentIntensity={lightIntensity} />
             
             <Safe.ambientLight intensity={0.5 * lightIntensity} />
+            
+            {/* Main Spotlight with Soft Shadow settings */}
             <Safe.spotLight 
                 position={[5, 10, 5]} 
                 angle={0.3} 
-                penumbra={1} 
+                penumbra={1} // High penumbra for soft light edge
                 intensity={2 * lightIntensity} 
                 castShadow 
-                shadow-mapSize={[2048, 2048]}
+                shadow-mapSize={[1024, 1024]} // Lower res slightly helps blur
                 shadow-bias={-0.0001}
+                shadow-radius={10} // Blurs the shadow edges significantly
             />
-            {/* Additional fill light that doesn't cast shadow to soften things */}
+            
             <Safe.directionalLight position={[-5, 5, -5]} intensity={0.5 * lightIntensity} />
 
             <SurroundingSpace />
