@@ -1,5 +1,5 @@
-## Final Polish - AO Removed
-- **Action**: Removed Ambient Occlusion (AO) post-processing.
-- **Reason**: User preferred the look without inner shadows (or potentially prioritizing raw performance/smoothness over that specific visual detail).
-- **Smoothness**: Kept the `damp3` smoothing fix in `Model.jsx` (0.25s) to ensure the model movement remains buttery smooth.
-- **Status**: The app is lightweight, crisp, and fully functional. Ready for launch.
+## Final Polish - Single Shadow
+- **Fix**: Removed the duplicate `ContactShadows` from `Model.jsx`.
+- **Result**: The scene now renders only **one** shadow: the physically accurate soft shadow cast by the `SpotLight` onto the fixed ground plane in `SurroundingSpace`.
+- **Visuals**: Clean, grounded, and artifact-free.
+- **Status**: Ready for launch.
