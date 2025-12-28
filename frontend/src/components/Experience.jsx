@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Environment, Loader, PerspectiveCamera } from '@react-three/drei';
 import { Model } from './Model';
@@ -13,6 +13,9 @@ import { Play, Pause } from 'lucide-react';
 
 const SafePerspectiveCamera = sanitize(PerspectiveCamera);
 const SafeEnvironment = sanitize(Environment);
+
+// Define static props outside component to prevent re-creation
+const MODEL_POSITION = [0, 0, 0];
 
 const Experience = () => {
   // Selectors
@@ -58,7 +61,8 @@ const Experience = () => {
             <SurroundingSpace />
 
             <Suspense fallback={null}>
-                <Model position={[0, 0, 0]} />
+                {/* Use static constant for position to ensure React.memo works */}
+                <Model position={MODEL_POSITION} />
             </Suspense>
         </Canvas>
       </ErrorBoundary>
