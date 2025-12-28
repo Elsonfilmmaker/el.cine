@@ -12,7 +12,7 @@ export const SurroundingSpace = () => {
 
   return (
     <Safe.group>
-      {/* Floor Grid - Lowered slightly to -1.21 to avoid any conflict with shadow plane */}
+      {/* Floor Grid - Pushed slightly down (-1.21) to allow shadow plane to sit on top (-1.2) */}
       <SafeGrid 
         position={[0, -1.21, 0]} 
         args={[20, 20]} 
@@ -28,8 +28,21 @@ export const SurroundingSpace = () => {
         transparent
       />
 
-      {/* Shadow Receiver Plane - Removed since we are using ContactShadows on the model now */}
-      
+      {/* 
+        Shadow Receiver Plane - The "Fixed Ground"
+        Positioned at -1.2 (slightly above grid at -1.21)
+        Uses shadowMaterial to only render the shadow itself (transparent otherwise).
+      */}
+      <Safe.mesh 
+        rotation={[-Math.PI / 2, 0, 0]} 
+        position={[0, -1.2, 0]} 
+        receiveShadow
+      >
+        <Safe.planeGeometry args={[50, 50]} />
+        {/* Low opacity black for a soft, realistic shadow */}
+        <Safe.shadowMaterial transparent opacity={0.2} color="black" />
+      </Safe.mesh>
+
       {/* Subtle floating particles */}
       <SafeSparkles 
         count={50} 
