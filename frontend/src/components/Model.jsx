@@ -31,7 +31,6 @@ export const Model = React.memo(function Model({ position, rotation, scale, ...r
                 child.receiveShadow = true; 
 
                 // Enhance Glass Reflections
-                // Heuristic: Check if material name contains 'glass', 'lens' or if it is transparent
                 const matName = child.material.name ? child.material.name.toLowerCase() : '';
                 const meshName = child.name ? child.name.toLowerCase() : '';
                 
@@ -40,19 +39,25 @@ export const Model = React.memo(function Model({ position, rotation, scale, ...r
                     child.material.transparent || 
                     child.material.opacity < 1.0) {
                     
-                    // Enable physical glass properties
-                    child.material.roughness = 0.05; // Almost perfect polish for sharp reflections
-                    child.material.metalness = 0.2;  // Slight metallic tint for stronger reflections
-                    child.material.envMapIntensity = 2.0; // Boost environment map reflection
+                    // Make it reflective but NOT fully invisible
+                    child.material.roughness = 0.05; // High polish
+                    child.material.metalness = 0.5;  // Metallic reflection
+                    child.material.envMapIntensity = 2.5; // Bright reflections
                     
-                    // If it supports transmission (MeshPhysicalMaterial), enable it for realistic glass
-                    if (child.material.isMeshStandardMaterial || child.material.isMeshPhysicalMaterial) {
-                        child.material.transmission = 0.95; // High transmission
-                        child.material.thickness = 0.5;     // Refraction volume
-                        child.material.ior = 1.5;           // Glass Index of Refraction
-                        child.material.transparent = true;
-                        child.material.opacity = 1;         // Transmission handles the see-through part
+                    // Use standard transparency instead of transmission to ensure visibility
+                    child.material.transparent = true;
+                    // Ensure it's not too transparent (0.1 is ghost-like, 0.4-0.6 is good for tinted glass)
+                    // If the original opacity was 1 (opaque), force it to be semi. 
+                    // If it was already low, bump it up a bit if user said "can't see".
+                    child.material.opacity = 0.5; 
+                    
+                    // Disable transmission which might have caused it to vanish
+                    if (child.material.isMeshPhysicalMaterial) {
+                        child.material.transmission = 0; 
                     }
+                    
+                    child.material.side = THREE.DoubleSide; // Render both sides of glass
+                    child.material.needsUpdate = true;
                 }
             }
         });
