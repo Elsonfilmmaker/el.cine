@@ -1,20 +1,23 @@
-import React, { useRef, useEffect } from 'react';
-import { useGLTF, useAnimations } from '@react-three/drei';
+import React, { useRef, useEffect, useMemo } from 'react';
+import { useGLTF, useAnimations, ContactShadows } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import useStore from '../store/useStore';
 import * as THREE from 'three';
-import { Safe } from '../utils/sanitize';
+import { Safe, sanitize } from '../utils/sanitize';
 
-export function Model({ position, rotation, scale, ...rest }) {
+const SafeContactShadows = sanitize(ContactShadows);
+
+// Wrap in React.memo to prevent re-renders when parent (Experience) updates UI/Lighting
+export const Model = React.memo(function Model({ position, rotation, scale, ...rest }) {
   const group = useRef();
   
-  // Zustand State (Transient where possible, but reactive for animation toggle)
+  // Zustand State (Transient where possible)
   const isPlaying = useStore((state) => state.isPlaying);
   
   // Base position y to oscillate around
   const baseY = position?.[1] || 0;
 
-  // Load the GLTF safely (Enable draco just in case)
+  // Load the GLTF safely
   const { scene, animations } = useGLTF('/models/vision-pro.gltf', true);
   
   // Extract animations
@@ -23,7 +26,6 @@ export function Model({ position, rotation, scale, ...rest }) {
   // Auto-scaling logic
   useEffect(() => {
     if (scene) {
-        // Enable shadows on all meshes
         scene.traverse((child) => {
             if (child.isMesh) {
                 child.castShadow = true;
@@ -48,17 +50,19 @@ export function Model({ position, rotation, scale, ...rest }) {
 
   // Handle Animation Playback
   useEffect(() => {
-      if (actions && names.length > 0) {
-          // Play all animations if isPlaying is true
-          names.forEach(name => {
-              const action = actions[name];
-              if (isPlaying) {
+      if (!actions || names.length === 0) return;
+
+      names.forEach(name => {
+          const action = actions[name];
+          if (isPlaying) {
+              // Only play if not already running to prevent jitter on re-renders (double safety)
+              if (!action.isRunning()) {
                   action.reset().fadeIn(0.5).play();
-              } else {
-                  action.fadeOut(0.5);
               }
-          });
-      }
+          } else {
+              action.fadeOut(0.5);
+          }
+      });
   }, [isPlaying, actions, names]);
 
   useFrame((state, delta) => {
@@ -78,8 +82,7 @@ export function Model({ position, rotation, scale, ...rest }) {
     const newScale = THREE.MathUtils.lerp(currentScale, targetScale, delta * 4);
     group.current.scale.setScalar(newScale);
     
-    // Manual Idle Float Animation (Sine wave) - Only if not animating intrinsically? 
-    // Usually idle float is fine on top of model animation unless it moves root.
+    // Manual Idle Float Animation (Sine wave)
     const t = state.clock.getElapsedTime();
     group.current.position.y = baseY + Math.sin(t * 1) * 0.1;
 
@@ -92,8 +95,17 @@ export function Model({ position, rotation, scale, ...rest }) {
   return (
     <Safe.group ref={group} position={position} rotation={rotation} scale={scale}>
        {scene && <Safe.primitive object={scene} />}
+       <SafeContactShadows 
+         position={[0, -1.19, 0]} 
+         opacity={0.6} 
+         scale={10} 
+         blur={2} 
+         far={1.5} 
+         resolution={512}
+         color="#000000"
+       />
     </Safe.group>
   );
-}
+});
 
 useGLTF.preload('/models/vision-pro.gltf', true);
