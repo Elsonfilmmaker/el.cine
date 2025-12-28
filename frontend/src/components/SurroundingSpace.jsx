@@ -28,17 +28,14 @@ export const SurroundingSpace = () => {
         transparent
       />
 
-      {/* Shadow Receiver Plane 
-          Placed at the same height as grid (-1.2).
-          Using shadowMaterial to only show shadows cast by the model.
-      */}
+      {/* Shadow Receiver Plane */}
       <Safe.mesh 
         rotation={[-Math.PI / 2, 0, 0]} 
         position={[0, -1.2, 0]} 
         receiveShadow
       >
-        <planeGeometry args={[50, 50]} />
-        <shadowMaterial transparent opacity={0.2} color="black" />
+        <Safe.planeGeometry args={[50, 50]} />
+        <Safe.shadowMaterial transparent opacity={0.2} color="black" />
       </Safe.mesh>
 
       {/* Subtle floating particles */}
@@ -53,8 +50,8 @@ export const SurroundingSpace = () => {
 
       {/* Large enclosing wireframe sphere */}
       <Safe.mesh scale={10}>
-        <sphereGeometry args={[1, 32, 32]} />
-        <meshBasicMaterial 
+        <Safe.sphereGeometry args={[1, 32, 32]} />
+        <Safe.meshBasicMaterial 
             color="#f0f0f0" 
             wireframe 
             transparent 
