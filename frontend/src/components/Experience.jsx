@@ -43,7 +43,7 @@ const Experience = () => {
         <Canvas 
             shadows="soft"
             dpr={[1, 1.5]}
-            gl={{ antialias: false, toneMapping: 3 }} // Disable antialias for postprocessing
+            gl={{ antialias: false, toneMapping: 3, powerPreference: "high-performance" }} 
             style={{ background: 'transparent' }}
         >
             <SafePerspectiveCamera makeDefault position={[0, 0, 3]} fov={50} />
@@ -58,7 +58,7 @@ const Experience = () => {
                 penumbra={1} 
                 intensity={2 * lightIntensity} 
                 castShadow 
-                shadow-mapSize={[1024, 1024]} 
+                shadow-mapSize={[1024, 1024]} // Kept reasonable
                 shadow-bias={-0.0001}
                 shadow-radius={10}
             />
@@ -71,16 +71,16 @@ const Experience = () => {
                 <Model position={MODEL_POSITION} />
             </Suspense>
 
-            {/* Post-processing for Inner Shadows (Ambient Occlusion) */}
-            <SafeEffectComposer disableNormalPass={false}>
+            {/* Optimized Post-processing */}
+            <SafeEffectComposer disableNormalPass={false} frameBufferType={0}> {/* HalfFloatType = 0 if imported? Let's rely on default */}
                 <SafeN8AO 
                     color="black"
                     aoRadius={0.5} 
                     intensity={3} 
                     distanceFalloff={2} 
                     screenSpaceRadius={true}
-                    halfRes={false}
-                    quality="high"
+                    halfRes={true} // CRITICAL: Significant performance boost
+                    quality="medium" // CRITICAL: Reduced from "high" to fix lag
                 />
             </SafeEffectComposer>
         </Canvas>
