@@ -13,9 +13,6 @@ export const Model = React.memo(function Model({ position, rotation, scale, ...r
   // Zustand State
   const isPlaying = useStore((state) => state.isPlaying);
   
-  // Fixed Base Position
-  const targetY = -0.5;
-
   // Load the GLTF safely
   const { scene, animations } = useGLTF('/models/vision-pro.gltf', true);
   
@@ -90,23 +87,22 @@ export const Model = React.memo(function Model({ position, rotation, scale, ...r
   useFrame((state, delta) => {
     if (!group.current) return;
 
-    // Safety cap for delta to prevent large jumps on frame drops (especially on state transitions)
-    const dt = Math.min(delta, 0.1);
+    // Get latest state from store (transient update)
+    const { position: targetPos, rotation: targetRot, scale: targetScale, isExploding } = useStore.getState();
 
-    damp3(group.current.position, [0, targetY, 0], 0.2, dt);
-
-    const { rotation: targetRot, scale: targetScale, isExploding } = useStore.getState();
+    // Smooth Translation using store position
+    damp3(group.current.position, targetPos, 0.2, delta);
 
     // Smooth Rotation
-    damp3(group.current.rotation, [targetRot[0], targetRot[1], targetRot[2]], 0.25, dt);
+    damp3(group.current.rotation, [targetRot[0], targetRot[1], targetRot[2]], 0.25, delta);
     
     // Smooth Scale
     const currentScale = group.current.scale.x;
-    const nextScale = THREE.MathUtils.lerp(currentScale, targetScale, dt * 4);
+    const nextScale = THREE.MathUtils.lerp(currentScale, targetScale, delta * 4);
     group.current.scale.setScalar(nextScale);
 
     if (isExploding) {
-        group.current.rotation.y += dt * 10;
+        group.current.rotation.y += delta * 10;
     }
   });
 
