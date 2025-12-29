@@ -1,10 +1,6 @@
-## Final Polish - Layout & Branding
-- **Design Update**: Positioned the "Designed by el.cine" logo and text in the center-back of the screen (`z-0`), behind the 3D model canvas (`z-10`).
-- **Aesthetic**: 
-  - Used `mix-blend-difference` or dynamic filtering for the logo to ensure visibility on both light and dark backgrounds.
-  - Typography matches the Apple-style minimalist theme.
-- **Controls**: 
-  - Shifted "Controls" overlay down (`top-24`) to avoid overlap with the top-left area (now clean).
-  - Ensured UI z-indices (`z-20`) keep interactive elements clickable above the canvas.
-- **Status**: Visual hierarchy is now: Branding (Background) -> Model (Midground) -> UI Controls (Foreground).
-- **Ready**: Application is fully complete.
+## Final Features - Sliders & Branding
+- **Branding Updated**: Logo is smaller (`w-16`), text is smaller (`text-xl`), and positioned at the top 1/3 of the screen. Text color is dark grey by default (`#333`) but adapts to ultra-dark backgrounds.
+- **Sliders Fixed**: 
+  - **Position**: `Model.jsx` now correctly reads `targetPos` from the Zustand store instead of using a hardcoded centered position. Smooth damping is preserved.
+  - **Sensitivity**: `HandTracker.jsx` now reads `rotationSensitivity` via `useStore.getState()` inside the loop, ensuring it always uses the current slider value without needing component re-renders.
+- **Status**: Visuals and interactivity are fully polished and functional. Ready for launch.
