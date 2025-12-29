@@ -34,17 +34,6 @@ const Experience = () => {
   const rotationSensitivity = useStore((state) => state.rotationSensitivity);
   const setRotationSensitivity = useStore((state) => state.setRotationSensitivity);
 
-  const getBgColor = (b) => {
-      const v = Math.round(26 + (245 - 26) * b);
-      return `rgb(${v}, ${v}, ${v})`; 
-  };
-
-  const buttonVariant = envBrightness < 0.5 ? "secondary" : "outline";
-  const subTextColor = envBrightness < 0.5 ? '#9ca3af' : '#6b7280';
-  
-  // Custom dark grey for branding, slightly adaptive but mostly dark
-  const brandingColor = envBrightness < 0.3 ? '#e5e5e5' : '#333333';
-
   const setView = (view) => {
       switch(view) {
           case 'front': setRotation([0, 0, 0]); break;
@@ -62,33 +51,27 @@ const Experience = () => {
   };
 
   return (
-    <div 
-        className="w-full h-screen text-[#1d1d1f] overflow-hidden relative selection:bg-black/10 transition-colors duration-300"
-        style={{ backgroundColor: getBgColor(envBrightness) }}
-    >
+    <div className="w-full h-screen bg-[#f5f5f7] text-[#1d1d1f] overflow-hidden relative selection:bg-black/10">
       
       {/* 
         Background Branding 
-        - Moved to top 1/3 (approx 33% down)
-        - Smaller text
-        - Dark grey color
+        - Static colors (Dark Grey)
+        - Smaller text size
+        - Not affected by envBrightness
       */}
       <div className="absolute inset-0 flex flex-col items-center pointer-events-none select-none z-0 opacity-100 pt-[30vh]">
-         <div className="flex flex-col items-center gap-4">
+         <div className="flex flex-col items-center gap-3">
             <img 
                 src="/logo.png" 
                 alt="el.cine" 
-                className="w-16 h-auto object-contain mix-blend-difference" // Reduced size
-                style={{ 
-                    filter: envBrightness < 0.5 ? 'invert(1) brightness(2)' : 'none',
-                    opacity: 0.9 
-                }} 
+                className="w-16 h-auto object-contain"
+                style={{ opacity: 0.8 }} 
             />
-            <div className="flex flex-col items-center gap-1">
-                <span className="text-[10px] font-semibold tracking-[0.2em] uppercase opacity-50" style={{ color: brandingColor }}>
+            <div className="flex flex-col items-center gap-0.5">
+                <span className="text-[9px] font-semibold tracking-[0.2em] uppercase text-neutral-400">
                     Experience
                 </span>
-                <h1 className="text-xl md:text-2xl font-medium tracking-tight" style={{ color: brandingColor }}>
+                <h1 className="text-sm font-medium tracking-tight text-[#333333]">
                     Designed by el.cine
                 </h1>
             </div>
@@ -138,10 +121,10 @@ const Experience = () => {
 
       <HandTracker />
 
-      {/* Controls Overlay */}
+      {/* Controls Overlay - Static Color */}
       <div className="absolute top-10 left-10 pointer-events-none opacity-60 z-20">
-        <h3 className="font-bold text-sm tracking-widest uppercase mb-2" style={{ color: subTextColor }}>Controls</h3>
-        <ul className="space-y-1 text-xs font-mono" style={{ color: subTextColor }}>
+        <h3 className="font-bold text-sm tracking-widest uppercase mb-2 text-neutral-500">Controls</h3>
+        <ul className="space-y-1 text-xs font-mono text-neutral-500">
             <li>• MOVE HAND → ROTATE</li>
             <li>• PINCH → ZOOM</li>
             <li>• SPREAD → SPIN</li>
@@ -151,16 +134,16 @@ const Experience = () => {
       {/* View Selector Dock */}
       <div className="absolute bottom-10 left-1/2 -translate-x-1/2 pointer-events-auto z-20">
         <div className="flex items-center gap-2 p-2 rounded-full border border-white/20 shadow-lg backdrop-blur-md bg-white/10">
-            <Button variant={buttonVariant} size="icon" onClick={() => setView('front')} title="Front View" className="rounded-full w-10 h-10">
+            <Button variant="outline" size="icon" onClick={() => setView('front')} title="Front View" className="rounded-full w-10 h-10">
                 <Monitor className="h-4 w-4" />
             </Button>
-            <Button variant={buttonVariant} size="icon" onClick={() => setView('side')} title="Side View" className="rounded-full w-10 h-10">
+            <Button variant="outline" size="icon" onClick={() => setView('side')} title="Side View" className="rounded-full w-10 h-10">
                 <Sidebar className="h-4 w-4" />
             </Button>
-            <Button variant={buttonVariant} size="icon" onClick={() => setView('top')} title="Top View" className="rounded-full w-10 h-10">
+            <Button variant="outline" size="icon" onClick={() => setView('top')} title="Top View" className="rounded-full w-10 h-10">
                 <LayoutTemplate className="h-4 w-4" />
             </Button>
-            <Button variant={buttonVariant} size="icon" onClick={() => setView('iso')} title="ISO View" className="rounded-full w-10 h-10">
+            <Button variant="outline" size="icon" onClick={() => setView('iso')} title="ISO View" className="rounded-full w-10 h-10">
                 <Box className="h-4 w-4" />
             </Button>
         </div>
@@ -264,8 +247,8 @@ const Experience = () => {
       </div>
 
       <div className="absolute bottom-10 left-10 pointer-events-none z-20">
-        <h2 className="text-xl font-bold tracking-tighter" style={{ color: brandingColor }}>Vision Pro</h2>
-        <p className="text-sm" style={{ color: subTextColor }}>Interactive 3D Preview</p>
+        <h2 className="text-xl font-bold tracking-tighter text-[#1d1d1f]">Vision Pro</h2>
+        <p className="text-sm text-neutral-500">Interactive 3D Preview</p>
       </div>
 
     </div>
