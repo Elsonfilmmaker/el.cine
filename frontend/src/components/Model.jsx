@@ -7,7 +7,7 @@ import { damp3 } from 'maath/easing';
 import { Safe } from '../utils/sanitize';
 
 // Wrap in React.memo to prevent re-renders
-export const Model = React.memo(function Model({ position: initialPos, rotation, scale, ...rest }) {
+export const Model = React.memo(function Model({ position, rotation, scale, ...rest }) {
   const group = useRef();
   
   // Zustand State
