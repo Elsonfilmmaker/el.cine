@@ -30,6 +30,10 @@ const Experience = () => {
   const position = useStore((state) => state.position);
   const setPosition = useStore((state) => state.setPosition);
 
+  // Rotation Sensitivity
+  const rotationSensitivity = useStore((state) => state.rotationSensitivity);
+  const setRotationSensitivity = useStore((state) => state.setRotationSensitivity);
+
   const getBgColor = (b) => {
       const v = Math.round(26 + (245 - 26) * b);
       return `rgb(${v}, ${v}, ${v})`; 
@@ -90,11 +94,6 @@ const Experience = () => {
             <SurroundingSpace />
 
             <Suspense fallback={null}>
-                {/* 
-                   CRITICAL FIX: Pass a static/constant prop to position to prevent 
-                   React.memo invalidation. The actual movement is handled transiently 
-                   inside Model via useStore.getState() in useFrame.
-                */}
                 <Model position={MODEL_POSITION} />
             </Suspense>
         </Canvas>
@@ -160,6 +159,23 @@ const Experience = () => {
                 {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
                 {isPlaying ? 'Pause' : 'Play'}
             </Button>
+        </div>
+
+        {/* Hand Sensitivity */}
+        <div className="mb-6">
+            <div className="flex justify-between items-center mb-2">
+                <h3 className="font-bold text-xs tracking-widest uppercase text-gray-500">Hand Sensitivity</h3>
+                <span className="text-xs font-mono text-gray-400">{rotationSensitivity.toFixed(1)}x</span>
+            </div>
+            <Slider 
+                defaultValue={[1]} 
+                max={3} 
+                step={0.1} 
+                min={0.1}
+                value={[rotationSensitivity]}
+                onValueChange={(val) => setRotationSensitivity(val[0])}
+                className="w-full"
+            />
         </div>
 
         {/* Position Control */}
