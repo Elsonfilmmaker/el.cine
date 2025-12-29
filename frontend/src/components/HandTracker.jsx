@@ -19,6 +19,9 @@ const HandTracker = ({ onReady }) => {
   const setScale = useStore((state) => state.setScale);
   const setExploding = useStore((state) => state.setExploding);
 
+  // Get sensitivity from store
+  const rotationSensitivity = useStore((state) => state.rotationSensitivity);
+
   const lastVideoTime = useRef(-1);
   const requestRef = useRef();
   const landmarkerRef = useRef(null);
@@ -109,9 +112,10 @@ const HandTracker = ({ onReady }) => {
     const palmY = landmarks[9].y;
 
     // 1. Rotation Control (Tilt)
-    // Updated: Sensitivity MAXED (Math.PI * 5) ~ 900 degrees range for very responsive control
-    const rotY = (palmX - 0.5) * (Math.PI * 5); 
-    const rotX = (palmY - 0.5) * (Math.PI * 2); 
+    // Updated: Sensitivity multiplier added
+    // Base: 3 * PI (540 deg) horizontal, 1.2 * PI vertical
+    const rotY = (palmX - 0.5) * (Math.PI * 3) * rotationSensitivity; 
+    const rotX = (palmY - 0.5) * (Math.PI * 1.2) * rotationSensitivity; 
     
     setRotation([rotX, rotY, 0]);
 
