@@ -1,5 +1,5 @@
-## Rotation Sensitivity Increased
-- **Change**: Updated `HandTracker.jsx` to map horizontal hand movement to `2 * PI` (360 degrees) instead of `PI`.
-- **Result**: Users can now fully rotate the model 360 degrees by moving their hand from edge to edge of the frame.
-- **Pitch**: Vertical movement maps to `PI` (180 degrees), allowing full top-to-bottom inspection without disorientation.
-- **Status**: Ready for launch.
+## Final Polish - Sensitivity & Stability
+- **Sensitivity**: Increased `HandTracker` rotation range to 900° horizontal and 360° vertical for highly responsive control.
+- **Stability**: Capped `delta` in `Model.jsx` to `0.1s` to prevent "shaking" or physics explosions during frame drops (like clicking play).
+- **Smoothness**: Maintained `damp3` smoothing for fluid motion.
+- **Status**: The app is extremely responsive yet stable. Ready for launch.
