@@ -39,9 +39,11 @@ const Experience = () => {
       return `rgb(${v}, ${v}, ${v})`; 
   };
 
-  const textColor = envBrightness < 0.5 ? 'white' : '#1d1d1f';
-  const subTextColor = envBrightness < 0.5 ? '#9ca3af' : '#6b7280';
   const buttonVariant = envBrightness < 0.5 ? "secondary" : "outline";
+  const subTextColor = envBrightness < 0.5 ? '#9ca3af' : '#6b7280';
+  
+  // Custom dark grey for branding, slightly adaptive but mostly dark
+  const brandingColor = envBrightness < 0.3 ? '#e5e5e5' : '#333333';
 
   const setView = (view) => {
       switch(view) {
@@ -66,35 +68,27 @@ const Experience = () => {
     >
       
       {/* 
-        Background Branding (Centered behind model) 
-        z-0 ensures it stays behind the Canvas (which defaults to z-0 but DOM order matters, 
-        so we place it first, or use explicit z-index if needed.
-        Actually R3F Canvas usually creates a canvas element. 
-        If we want the text BEHIND the 3D model, the text must be in the DOM *behind* the canvas?
-        No, the Canvas background is transparent. The model is drawn ON the canvas.
-        So the text needs to be in a div that is visually behind the canvas.
-        Standard stacking: The container div has the background color.
-        We place the Branding div absolute inset-0.
-        Then the Canvas absolute inset-0 (or w-full h-full).
-        If Canvas has z-index higher than Branding, model covers text. Correct.
+        Background Branding 
+        - Moved to top 1/3 (approx 33% down)
+        - Smaller text
+        - Dark grey color
       */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none z-0 opacity-100">
-         {/* Apple-style typography: Clean, balanced, slight transparency for 'watermark' feel if desired, or crisp if 'hero' */}
-         <div className="flex flex-col items-center gap-6 transform translate-y-[-20px]"> {/* Offset slightly up to center visually with model */}
+      <div className="absolute inset-0 flex flex-col items-center pointer-events-none select-none z-0 opacity-100 pt-[30vh]">
+         <div className="flex flex-col items-center gap-4">
             <img 
                 src="/logo.png" 
                 alt="el.cine" 
-                className="w-24 h-auto object-contain mix-blend-difference" 
+                className="w-16 h-auto object-contain mix-blend-difference" // Reduced size
                 style={{ 
                     filter: envBrightness < 0.5 ? 'invert(1) brightness(2)' : 'none',
                     opacity: 0.9 
                 }} 
             />
             <div className="flex flex-col items-center gap-1">
-                <span className="text-xs font-semibold tracking-[0.2em] uppercase opacity-60" style={{ color: textColor }}>
+                <span className="text-[10px] font-semibold tracking-[0.2em] uppercase opacity-50" style={{ color: brandingColor }}>
                     Experience
                 </span>
-                <h1 className="text-3xl md:text-4xl font-medium tracking-tight" style={{ color: textColor }}>
+                <h1 className="text-xl md:text-2xl font-medium tracking-tight" style={{ color: brandingColor }}>
                     Designed by el.cine
                 </h1>
             </div>
@@ -144,7 +138,7 @@ const Experience = () => {
 
       <HandTracker />
 
-      {/* Controls Overlay (Moved down) */}
+      {/* Controls Overlay */}
       <div className="absolute top-10 left-10 pointer-events-none opacity-60 z-20">
         <h3 className="font-bold text-sm tracking-widest uppercase mb-2" style={{ color: subTextColor }}>Controls</h3>
         <ul className="space-y-1 text-xs font-mono" style={{ color: subTextColor }}>
@@ -270,7 +264,7 @@ const Experience = () => {
       </div>
 
       <div className="absolute bottom-10 left-10 pointer-events-none z-20">
-        <h2 className="text-xl font-bold tracking-tighter" style={{ color: textColor }}>Vision Pro</h2>
+        <h2 className="text-xl font-bold tracking-tighter" style={{ color: brandingColor }}>Vision Pro</h2>
         <p className="text-sm" style={{ color: subTextColor }}>Interactive 3D Preview</p>
       </div>
 
