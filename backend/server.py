@@ -51,7 +51,7 @@ async def create_status_check(input: StatusCheckCreate):
 
 @api_router.get("/status", response_model=List[StatusCheck])
 async def get_status_checks():
-    status_checks = await db.status_checks.find().to_list(1000)
+    status_checks = await db.status_checks.find().limit(50).sort("timestamp", -1).to_list(50)
     return [StatusCheck(**status_check) for status_check in status_checks]
 
 # Include Analytics Routes
