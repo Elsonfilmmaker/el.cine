@@ -7,15 +7,12 @@ import { damp3 } from 'maath/easing';
 import { Safe } from '../utils/sanitize';
 
 // Wrap in React.memo to prevent re-renders
-export const Model = React.memo(function Model({ position, rotation, scale, ...rest }) {
+export const Model = React.memo(function Model({ position: initialPos, rotation, scale, ...rest }) {
   const group = useRef();
   
   // Zustand State
   const isPlaying = useStore((state) => state.isPlaying);
   
-  // Fixed Base Position
-  const targetY = -0.5;
-
   // Load the GLTF safely
   const { scene, animations } = useGLTF('/models/vision-pro.gltf', true);
   
@@ -39,24 +36,18 @@ export const Model = React.memo(function Model({ position, rotation, scale, ...r
                     child.material.transparent || 
                     child.material.opacity < 1.0) {
                     
-                    // Make it reflective but NOT fully invisible
-                    child.material.roughness = 0.05; // High polish
-                    child.material.metalness = 0.5;  // Metallic reflection
-                    child.material.envMapIntensity = 2.5; // Bright reflections
+                    child.material.roughness = 0.05; 
+                    child.material.metalness = 0.5;  
+                    child.material.envMapIntensity = 2.5; 
                     
-                    // Use standard transparency instead of transmission to ensure visibility
                     child.material.transparent = true;
-                    // Ensure it's not too transparent (0.1 is ghost-like, 0.4-0.6 is good for tinted glass)
-                    // If the original opacity was 1 (opaque), force it to be semi. 
-                    // If it was already low, bump it up a bit if user said "can't see".
                     child.material.opacity = 0.5; 
                     
-                    // Disable transmission which might have caused it to vanish
                     if (child.material.isMeshPhysicalMaterial) {
                         child.material.transmission = 0; 
                     }
                     
-                    child.material.side = THREE.DoubleSide; // Render both sides of glass
+                    child.material.side = THREE.DoubleSide; 
                     child.material.needsUpdate = true;
                 }
             }
@@ -96,9 +87,11 @@ export const Model = React.memo(function Model({ position, rotation, scale, ...r
   useFrame((state, delta) => {
     if (!group.current) return;
 
-    damp3(group.current.position, [0, targetY, 0], 0.2, delta);
+    // Get latest state from store (transient update)
+    const { position: targetPos, rotation: targetRot, scale: targetScale, isExploding } = useStore.getState();
 
-    const { rotation: targetRot, scale: targetScale, isExploding } = useStore.getState();
+    // Smooth Translation using store position
+    damp3(group.current.position, targetPos, 0.2, delta);
 
     // Smooth Rotation
     damp3(group.current.rotation, [targetRot[0], targetRot[1], targetRot[2]], 0.25, delta);
