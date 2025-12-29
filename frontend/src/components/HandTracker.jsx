@@ -105,16 +105,14 @@ const HandTracker = ({ onReady }) => {
   };
 
   const processGestures = (landmarks) => {
-    // Palm Center
     const palmX = landmarks[9].x; 
     const palmY = landmarks[9].y;
 
     // 1. Rotation Control (Tilt)
-    // Updated: Sensitivity increased to allow full 360 degree rotation (2 * PI)
-    // X axis (Yaw): 360 degrees range
-    const rotY = (palmX - 0.5) * (Math.PI * 2); 
-    // Y axis (Pitch): 180 degrees range (up/down)
-    const rotX = (palmY - 0.5) * Math.PI; 
+    // Updated: Sensitivity increased significantly (3 * PI = 540 degrees range)
+    const rotY = (palmX - 0.5) * (Math.PI * 3); 
+    // Vertical sensitivity also slightly bumped
+    const rotX = (palmY - 0.5) * (Math.PI * 1.2); 
     
     setRotation([rotX, rotY, 0]);
 
@@ -163,7 +161,6 @@ const HandTracker = ({ onReady }) => {
             <motion.div 
                 initial={{ opacity: 0, scale: 0 }}
                 animate={{ opacity: 1, scale: 1 }}
-                // Increased size: w-48 h-48 mobile, w-80 h-80 desktop
                 className="relative overflow-hidden rounded-full border-2 border-white/20 shadow-2xl w-48 h-48 md:w-80 md:h-80 backdrop-blur-sm bg-black/50"
             >
                 <video 
