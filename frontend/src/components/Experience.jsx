@@ -25,6 +25,10 @@ const Experience = () => {
   const isPlaying = useStore((state) => state.isPlaying);
   const setIsPlaying = useStore((state) => state.setIsPlaying);
   const setRotation = useStore((state) => state.setRotation);
+  
+  // Position Control
+  const position = useStore((state) => state.position);
+  const setPosition = useStore((state) => state.setPosition);
 
   const getBgColor = (b) => {
       const v = Math.round(26 + (245 - 26) * b);
@@ -35,25 +39,20 @@ const Experience = () => {
   const subTextColor = envBrightness < 0.5 ? '#9ca3af' : '#6b7280';
   const buttonVariant = envBrightness < 0.5 ? "secondary" : "outline";
 
-  // View Handlers (Rotating the model to face camera)
   const setView = (view) => {
-      // Reset rotation to specific angles
       switch(view) {
-          case 'front':
-              setRotation([0, 0, 0]);
-              break;
-          case 'side':
-              setRotation([0, -Math.PI / 2, 0]);
-              break;
-          case 'top':
-              setRotation([Math.PI / 2, 0, 0]);
-              break;
-          case 'iso':
-              setRotation([Math.PI / 8, -Math.PI / 4, 0]);
-              break;
-          default:
-              break;
+          case 'front': setRotation([0, 0, 0]); break;
+          case 'side': setRotation([0, -Math.PI / 2, 0]); break;
+          case 'top': setRotation([Math.PI / 2, 0, 0]); break;
+          case 'iso': setRotation([Math.PI / 8, -Math.PI / 4, 0]); break;
+          default: break;
       }
+  };
+
+  const updatePosition = (index, value) => {
+      const newPos = [...position];
+      newPos[index] = value;
+      setPosition(newPos);
   };
 
   return (
@@ -91,7 +90,8 @@ const Experience = () => {
             <SurroundingSpace />
 
             <Suspense fallback={null}>
-                <Model position={MODEL_POSITION} />
+                {/* Position prop here is mostly initial/fallback as useFrame overrides it */}
+                <Model position={position} />
             </Suspense>
         </Canvas>
       </ErrorBoundary>
@@ -105,7 +105,7 @@ const Experience = () => {
 
       <HandTracker />
 
-      {/* Logo & Branding */}
+      {/* Logo */}
       <div className="absolute top-8 left-10 pointer-events-none flex items-center gap-3">
         <img src="/logo.png" alt="Logo" className="h-8 w-auto opacity-90" />
         <span className="text-sm font-medium tracking-wide" style={{ color: textColor }}>
@@ -142,9 +142,9 @@ const Experience = () => {
       </div>
 
       {/* Settings Panel */}
-      <div className="absolute top-10 right-10 w-64 pointer-events-auto bg-white/50 backdrop-blur-md p-4 rounded-2xl shadow-sm border border-white/20">
+      <div className="absolute top-10 right-10 w-64 pointer-events-auto bg-white/50 backdrop-blur-md p-4 rounded-2xl shadow-sm border border-white/20 max-h-[80vh] overflow-y-auto">
         
-        {/* Animation Toggle */}
+        {/* Animation */}
         <div className="flex items-center justify-between mb-6">
             <h3 className="font-bold text-xs tracking-widest uppercase text-gray-500">Animation</h3>
             <Button 
@@ -158,29 +158,63 @@ const Experience = () => {
             </Button>
         </div>
 
-        {/* Light Slider */}
+        {/* Position Control */}
+        <div className="mb-6 space-y-4">
+            <h3 className="font-bold text-xs tracking-widest uppercase text-gray-500 mb-2">Position</h3>
+            
+            <div className="space-y-1">
+                <div className="flex justify-between text-[10px] text-gray-400 font-mono">
+                    <span>X</span><span>{position[0].toFixed(2)}</span>
+                </div>
+                <Slider 
+                    defaultValue={[0]} min={-3} max={3} step={0.1} 
+                    value={[position[0]]} 
+                    onValueChange={(val) => updatePosition(0, val[0])} 
+                />
+            </div>
+            
+            <div className="space-y-1">
+                <div className="flex justify-between text-[10px] text-gray-400 font-mono">
+                    <span>Y</span><span>{position[1].toFixed(2)}</span>
+                </div>
+                <Slider 
+                    defaultValue={[-0.5]} min={-3} max={3} step={0.1} 
+                    value={[position[1]]} 
+                    onValueChange={(val) => updatePosition(1, val[0])} 
+                />
+            </div>
+
+            <div className="space-y-1">
+                <div className="flex justify-between text-[10px] text-gray-400 font-mono">
+                    <span>Z</span><span>{position[2].toFixed(2)}</span>
+                </div>
+                <Slider 
+                    defaultValue={[0]} min={-5} max={2} step={0.1} 
+                    value={[position[2]]} 
+                    onValueChange={(val) => updatePosition(2, val[0])} 
+                />
+            </div>
+        </div>
+
+        {/* Lighting */}
         <div className="flex justify-between items-center mb-2">
             <h3 className="font-bold text-xs tracking-widest uppercase text-gray-500">Model Light</h3>
             <span className="text-xs font-mono text-gray-400">{Math.round(lightIntensity * 100)}%</span>
         </div>
         <Slider 
-            defaultValue={[1]} 
-            max={2} 
-            step={0.1} 
+            defaultValue={[1]} max={2} step={0.1} 
             value={[lightIntensity]}
             onValueChange={(val) => setLightIntensity(val[0])}
             className="w-full mb-6"
         />
 
-        {/* Environment Slider */}
+        {/* Environment */}
         <div className="flex justify-between items-center mb-2">
             <h3 className="font-bold text-xs tracking-widest uppercase text-gray-500">Space Brightness</h3>
             <span className="text-xs font-mono text-gray-400">{Math.round(envBrightness * 100)}%</span>
         </div>
         <Slider 
-            defaultValue={[1]} 
-            max={1} 
-            step={0.05} 
+            defaultValue={[1]} max={1} step={0.05} 
             value={[envBrightness]}
             onValueChange={(val) => setEnvBrightness(val[0])}
             className="w-full"
