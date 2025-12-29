@@ -1,6 +1,8 @@
-## Final Features - Sliders & Branding
-- **Branding Updated**: Logo is smaller (`w-16`), text is smaller (`text-xl`), and positioned at the top 1/3 of the screen. Text color is dark grey by default (`#333`) but adapts to ultra-dark backgrounds.
-- **Sliders Fixed**: 
-  - **Position**: `Model.jsx` now correctly reads `targetPos` from the Zustand store instead of using a hardcoded centered position. Smooth damping is preserved.
-  - **Sensitivity**: `HandTracker.jsx` now reads `rotationSensitivity` via `useStore.getState()` inside the loop, ensuring it always uses the current slider value without needing component re-renders.
-- **Status**: Visuals and interactivity are fully polished and functional. Ready for launch.
+## Final Polish - UI Stability & Deployment Fixes
+- **UI Logic**: 
+  - Stopped dynamically changing text/logo colors based on brightness.
+  - Set a fixed light gray (`#f5f5f7`) background for the app container.
+  - Reduced Logo size and set branding text to small, dark grey (`#333`).
+  - Controls overlay now uses static neutral gray text.
+- **Deployment**: Removed duplicate `WDS_SOCKET_PORT` from `.env`.
+- **Status**: Visuals are consistent, controls are robust, and environment is deployment-ready.
