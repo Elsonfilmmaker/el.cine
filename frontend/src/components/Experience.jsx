@@ -65,12 +65,48 @@ const Experience = () => {
         style={{ backgroundColor: getBgColor(envBrightness) }}
     >
       
+      {/* 
+        Background Branding (Centered behind model) 
+        z-0 ensures it stays behind the Canvas (which defaults to z-0 but DOM order matters, 
+        so we place it first, or use explicit z-index if needed.
+        Actually R3F Canvas usually creates a canvas element. 
+        If we want the text BEHIND the 3D model, the text must be in the DOM *behind* the canvas?
+        No, the Canvas background is transparent. The model is drawn ON the canvas.
+        So the text needs to be in a div that is visually behind the canvas.
+        Standard stacking: The container div has the background color.
+        We place the Branding div absolute inset-0.
+        Then the Canvas absolute inset-0 (or w-full h-full).
+        If Canvas has z-index higher than Branding, model covers text. Correct.
+      */}
+      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none z-0 opacity-100">
+         {/* Apple-style typography: Clean, balanced, slight transparency for 'watermark' feel if desired, or crisp if 'hero' */}
+         <div className="flex flex-col items-center gap-6 transform translate-y-[-20px]"> {/* Offset slightly up to center visually with model */}
+            <img 
+                src="/logo.png" 
+                alt="el.cine" 
+                className="w-24 h-auto object-contain mix-blend-difference" 
+                style={{ 
+                    filter: envBrightness < 0.5 ? 'invert(1) brightness(2)' : 'none',
+                    opacity: 0.9 
+                }} 
+            />
+            <div className="flex flex-col items-center gap-1">
+                <span className="text-xs font-semibold tracking-[0.2em] uppercase opacity-60" style={{ color: textColor }}>
+                    Experience
+                </span>
+                <h1 className="text-3xl md:text-4xl font-medium tracking-tight" style={{ color: textColor }}>
+                    Designed by el.cine
+                </h1>
+            </div>
+         </div>
+      </div>
+
       <ErrorBoundary>
         <Canvas 
             shadows="soft"
             dpr={[1, 1.5]}
             gl={{ antialias: true, toneMapping: 3 }}
-            style={{ background: 'transparent' }}
+            style={{ background: 'transparent', position: 'absolute', top: 0, left: 0, zIndex: 10 }}
         >
             <SafePerspectiveCamera makeDefault position={[0, 0, 3]} fov={50} />
             
@@ -108,16 +144,8 @@ const Experience = () => {
 
       <HandTracker />
 
-      {/* Logo */}
-      <div className="absolute top-8 left-10 pointer-events-none flex items-center gap-3">
-        <img src="/logo.png" alt="Logo" className="h-8 w-auto opacity-90" />
-        <span className="text-sm font-medium tracking-wide" style={{ color: textColor }}>
-            Designed by el.cine
-        </span>
-      </div>
-
-      {/* Controls Overlay */}
-      <div className="absolute top-24 left-10 pointer-events-none opacity-60">
+      {/* Controls Overlay (Moved down) */}
+      <div className="absolute top-10 left-10 pointer-events-none opacity-60 z-20">
         <h3 className="font-bold text-sm tracking-widest uppercase mb-2" style={{ color: subTextColor }}>Controls</h3>
         <ul className="space-y-1 text-xs font-mono" style={{ color: subTextColor }}>
             <li>• MOVE HAND → ROTATE</li>
@@ -127,7 +155,7 @@ const Experience = () => {
       </div>
 
       {/* View Selector Dock */}
-      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 pointer-events-auto">
+      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 pointer-events-auto z-20">
         <div className="flex items-center gap-2 p-2 rounded-full border border-white/20 shadow-lg backdrop-blur-md bg-white/10">
             <Button variant={buttonVariant} size="icon" onClick={() => setView('front')} title="Front View" className="rounded-full w-10 h-10">
                 <Monitor className="h-4 w-4" />
@@ -145,7 +173,7 @@ const Experience = () => {
       </div>
 
       {/* Settings Panel */}
-      <div className="absolute top-10 right-10 w-64 pointer-events-auto bg-white/50 backdrop-blur-md p-4 rounded-2xl shadow-sm border border-white/20 max-h-[80vh] overflow-y-auto">
+      <div className="absolute top-10 right-10 w-64 pointer-events-auto bg-white/50 backdrop-blur-md p-4 rounded-2xl shadow-sm border border-white/20 max-h-[80vh] overflow-y-auto z-20">
         
         {/* Animation */}
         <div className="flex items-center justify-between mb-6">
@@ -241,7 +269,7 @@ const Experience = () => {
         />
       </div>
 
-      <div className="absolute bottom-10 left-10 pointer-events-none">
+      <div className="absolute bottom-10 left-10 pointer-events-none z-20">
         <h2 className="text-xl font-bold tracking-tighter" style={{ color: textColor }}>Vision Pro</h2>
         <p className="text-sm" style={{ color: subTextColor }}>Interactive 3D Preview</p>
       </div>
