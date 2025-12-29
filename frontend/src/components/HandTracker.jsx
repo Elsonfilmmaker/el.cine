@@ -109,10 +109,9 @@ const HandTracker = ({ onReady }) => {
     const palmY = landmarks[9].y;
 
     // 1. Rotation Control (Tilt)
-    // Updated: Sensitivity increased significantly (3 * PI = 540 degrees range)
-    const rotY = (palmX - 0.5) * (Math.PI * 3); 
-    // Vertical sensitivity also slightly bumped
-    const rotX = (palmY - 0.5) * (Math.PI * 1.2); 
+    // Updated: Sensitivity MAXED (Math.PI * 5) ~ 900 degrees range for very responsive control
+    const rotY = (palmX - 0.5) * (Math.PI * 5); 
+    const rotX = (palmY - 0.5) * (Math.PI * 2); 
     
     setRotation([rotX, rotY, 0]);
 
