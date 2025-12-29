@@ -9,7 +9,7 @@ import { sanitize, Safe } from '../utils/sanitize';
 import useStore from '../store/useStore';
 import { Slider } from './ui/slider';
 import { Button } from './ui/button';
-import { Play, Pause } from 'lucide-react';
+import { Play, Pause, Box, Sidebar, LayoutTemplate, Monitor } from 'lucide-react';
 
 const SafePerspectiveCamera = sanitize(PerspectiveCamera);
 const SafeEnvironment = sanitize(Environment);
@@ -24,6 +24,7 @@ const Experience = () => {
   const setEnvBrightness = useStore((state) => state.setEnvBrightness);
   const isPlaying = useStore((state) => state.isPlaying);
   const setIsPlaying = useStore((state) => state.setIsPlaying);
+  const setRotation = useStore((state) => state.setRotation);
 
   const getBgColor = (b) => {
       const v = Math.round(26 + (245 - 26) * b);
@@ -32,6 +33,28 @@ const Experience = () => {
 
   const textColor = envBrightness < 0.5 ? 'white' : '#1d1d1f';
   const subTextColor = envBrightness < 0.5 ? '#9ca3af' : '#6b7280';
+  const buttonVariant = envBrightness < 0.5 ? "secondary" : "outline";
+
+  // View Handlers (Rotating the model to face camera)
+  const setView = (view) => {
+      // Reset rotation to specific angles
+      switch(view) {
+          case 'front':
+              setRotation([0, 0, 0]);
+              break;
+          case 'side':
+              setRotation([0, -Math.PI / 2, 0]);
+              break;
+          case 'top':
+              setRotation([Math.PI / 2, 0, 0]);
+              break;
+          case 'iso':
+              setRotation([Math.PI / 8, -Math.PI / 4, 0]);
+              break;
+          default:
+              break;
+      }
+  };
 
   return (
     <div 
@@ -90,7 +113,7 @@ const Experience = () => {
         </span>
       </div>
 
-      {/* Controls Overlay - Pushed down */}
+      {/* Controls Overlay */}
       <div className="absolute top-24 left-10 pointer-events-none opacity-60">
         <h3 className="font-bold text-sm tracking-widest uppercase mb-2" style={{ color: subTextColor }}>Controls</h3>
         <ul className="space-y-1 text-xs font-mono" style={{ color: subTextColor }}>
@@ -98,6 +121,24 @@ const Experience = () => {
             <li>• PINCH → ZOOM</li>
             <li>• SPREAD → SPIN</li>
         </ul>
+      </div>
+
+      {/* View Selector Dock */}
+      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 pointer-events-auto">
+        <div className="flex items-center gap-2 p-2 rounded-full border border-white/20 shadow-lg backdrop-blur-md bg-white/10">
+            <Button variant={buttonVariant} size="icon" onClick={() => setView('front')} title="Front View" className="rounded-full w-10 h-10">
+                <Monitor className="h-4 w-4" />
+            </Button>
+            <Button variant={buttonVariant} size="icon" onClick={() => setView('side')} title="Side View" className="rounded-full w-10 h-10">
+                <Sidebar className="h-4 w-4" />
+            </Button>
+            <Button variant={buttonVariant} size="icon" onClick={() => setView('top')} title="Top View" className="rounded-full w-10 h-10">
+                <LayoutTemplate className="h-4 w-4" />
+            </Button>
+            <Button variant={buttonVariant} size="icon" onClick={() => setView('iso')} title="ISO View" className="rounded-full w-10 h-10">
+                <Box className="h-4 w-4" />
+            </Button>
+        </div>
       </div>
 
       {/* Settings Panel */}
