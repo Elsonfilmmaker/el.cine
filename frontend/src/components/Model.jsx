@@ -88,6 +88,7 @@ export const Model = React.memo(function Model({ position, rotation, scale, ...r
     if (!group.current) return;
 
     // Get latest state from store (transient update)
+    // CRITICAL FIX: Read targetPos from store to respect slider input
     const { position: targetPos, rotation: targetRot, scale: targetScale, isExploding } = useStore.getState();
 
     // Smooth Translation using store position
