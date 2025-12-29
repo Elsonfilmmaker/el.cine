@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 const useStore = create((set) => ({
   // Model state
-  position: [0, 0, 0], // Added position for translation control
+  position: [0, -0.5, 0], // Default position (centered and slightly down)
   rotation: [0, 0, 0],
   scale: 1,
   isExploding: false,
