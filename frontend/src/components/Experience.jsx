@@ -90,8 +90,12 @@ const Experience = () => {
             <SurroundingSpace />
 
             <Suspense fallback={null}>
-                {/* Position prop here is mostly initial/fallback as useFrame overrides it */}
-                <Model position={position} />
+                {/* 
+                   CRITICAL FIX: Pass a static/constant prop to position to prevent 
+                   React.memo invalidation. The actual movement is handled transiently 
+                   inside Model via useStore.getState() in useFrame.
+                */}
+                <Model position={MODEL_POSITION} />
             </Suspense>
         </Canvas>
       </ErrorBoundary>
