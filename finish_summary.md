@@ -1,5 +1,5 @@
-## Final Polish - Reflections Fixed
-- **Issue**: Previous `transmission` settings made the glass invisible.
-- **Fix**: Reverted to standard PBR transparency (`opacity: 0.5`) while keeping high reflectivity properties (`roughness: 0.05`, `metalness: 0.5`).
-- **Visual**: Glass is now semi-transparent, dark (tinted), and highly reflective, matching the Vision Pro aesthetic.
-- **Status**: Ready for launch.
+## Final Polish - Branding Added
+- **Feature**: Added custom logo (`Layer 0.png`) and "Designed by el.cine" text to the top-left corner.
+- **Layout**: Shifted "Controls" instructions down to accommodate the branding header.
+- **Styling**: Branding text dynamically adapts to environment brightness (white on dark, black on light), maintaining the premium Apple-style aesthetic.
+- **Status**: Visuals, functionality, and branding are complete. Ready for launch.
