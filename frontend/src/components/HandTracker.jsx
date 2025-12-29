@@ -110,8 +110,12 @@ const HandTracker = ({ onReady }) => {
     const palmY = landmarks[9].y;
 
     // 1. Rotation Control (Tilt)
-    const rotY = (palmX - 0.5) * Math.PI; 
-    const rotX = (palmY - 0.5) * Math.PI * 0.5; 
+    // Updated: Sensitivity increased to allow full 360 degree rotation (2 * PI)
+    // X axis (Yaw): 360 degrees range
+    const rotY = (palmX - 0.5) * (Math.PI * 2); 
+    // Y axis (Pitch): 180 degrees range (up/down)
+    const rotX = (palmY - 0.5) * Math.PI; 
+    
     setRotation([rotX, rotY, 0]);
 
     // 2. Zoom (Pinch)
