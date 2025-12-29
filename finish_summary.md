@@ -1,5 +1,5 @@
-## Final Polish - Sensitivity & Stability
-- **Sensitivity**: Increased `HandTracker` rotation range to 900° horizontal and 360° vertical for highly responsive control.
-- **Stability**: Capped `delta` in `Model.jsx` to `0.1s` to prevent "shaking" or physics explosions during frame drops (like clicking play).
-- **Smoothness**: Maintained `damp3` smoothing for fluid motion.
-- **Status**: The app is extremely responsive yet stable. Ready for launch.
+## Rotation Sensitivity & Control Completed
+- **Store**: Added `rotationSensitivity` state to Zustand.
+- **UI**: Added "Hand Sensitivity" slider to the settings panel in `Experience.jsx`, range 0.1x to 3.0x.
+- **Logic**: Updated `HandTracker.jsx` to apply the sensitivity multiplier to the base rotation calculation.
+- **Status**: The user can now fine-tune how responsive the model is to hand movements. Ready for launch.
