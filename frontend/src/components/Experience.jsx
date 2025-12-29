@@ -30,6 +30,9 @@ const Experience = () => {
       return `rgb(${v}, ${v}, ${v})`; 
   };
 
+  const textColor = envBrightness < 0.5 ? 'white' : '#1d1d1f';
+  const subTextColor = envBrightness < 0.5 ? '#9ca3af' : '#6b7280';
+
   return (
     <div 
         className="w-full h-screen text-[#1d1d1f] overflow-hidden relative selection:bg-black/10 transition-colors duration-300"
@@ -40,7 +43,7 @@ const Experience = () => {
         <Canvas 
             shadows="soft"
             dpr={[1, 1.5]}
-            gl={{ antialias: true, toneMapping: 3 }} // Re-enabled antialias since postprocessing is removed
+            gl={{ antialias: true, toneMapping: 3 }}
             style={{ background: 'transparent' }}
         >
             <SafePerspectiveCamera makeDefault position={[0, 0, 3]} fov={50} />
@@ -67,8 +70,6 @@ const Experience = () => {
             <Suspense fallback={null}>
                 <Model position={MODEL_POSITION} />
             </Suspense>
-
-            {/* Post-processing removed as requested */}
         </Canvas>
       </ErrorBoundary>
       
@@ -81,10 +82,18 @@ const Experience = () => {
 
       <HandTracker />
 
-      {/* Controls Overlay */}
-      <div className="absolute top-10 left-10 pointer-events-none opacity-60">
-        <h3 className="font-bold text-sm tracking-widest uppercase mb-2" style={{ color: envBrightness < 0.5 ? 'white' : '#6b7280' }}>Controls</h3>
-        <ul className="space-y-1 text-xs font-mono" style={{ color: envBrightness < 0.5 ? '#9ca3af' : '#6b7280' }}>
+      {/* Logo & Branding */}
+      <div className="absolute top-8 left-10 pointer-events-none flex items-center gap-3">
+        <img src="/logo.png" alt="Logo" className="h-8 w-auto opacity-90" />
+        <span className="text-sm font-medium tracking-wide" style={{ color: textColor }}>
+            Designed by el.cine
+        </span>
+      </div>
+
+      {/* Controls Overlay - Pushed down */}
+      <div className="absolute top-24 left-10 pointer-events-none opacity-60">
+        <h3 className="font-bold text-sm tracking-widest uppercase mb-2" style={{ color: subTextColor }}>Controls</h3>
+        <ul className="space-y-1 text-xs font-mono" style={{ color: subTextColor }}>
             <li>• MOVE HAND → ROTATE</li>
             <li>• PINCH → ZOOM</li>
             <li>• SPREAD → SPIN</li>
@@ -138,8 +147,8 @@ const Experience = () => {
       </div>
 
       <div className="absolute bottom-10 left-10 pointer-events-none">
-        <h2 className="text-xl font-bold tracking-tighter" style={{ color: envBrightness < 0.5 ? 'white' : '#1d1d1f' }}>Vision Pro</h2>
-        <p className="text-sm" style={{ color: envBrightness < 0.5 ? '#9ca3af' : '#6b7280' }}>Interactive 3D Preview</p>
+        <h2 className="text-xl font-bold tracking-tighter" style={{ color: textColor }}>Vision Pro</h2>
+        <p className="text-sm" style={{ color: subTextColor }}>Interactive 3D Preview</p>
       </div>
 
     </div>
