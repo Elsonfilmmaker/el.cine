@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 const useStore = create((set) => ({
   // Model state
-  position: [0, -0.5, 0], // Default position (centered and slightly down)
+  position: [0, -0.5, 0], 
   rotation: [0, 0, 0],
   scale: 1,
   isExploding: false,
@@ -12,6 +12,9 @@ const useStore = create((set) => ({
   lightIntensity: 1.0, 
   envBrightness: 1.0, 
   
+  // Control Settings
+  rotationSensitivity: 1.0, // Default multiplier
+  
   // Actions
   setPosition: (pos) => set({ position: pos }),
   setRotation: (rot) => set({ rotation: rot }),
@@ -20,6 +23,7 @@ const useStore = create((set) => ({
   setIsPlaying: (playing) => set({ isPlaying: playing }),
   setLightIntensity: (intensity) => set({ lightIntensity: intensity }),
   setEnvBrightness: (brightness) => set({ envBrightness: brightness }),
+  setRotationSensitivity: (sens) => set({ rotationSensitivity: sens }),
 }));
 
 export default useStore;
