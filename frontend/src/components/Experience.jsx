@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Environment, Loader, PerspectiveCamera } from '@react-three/drei';
+import { Environment, PerspectiveCamera } from '@react-three/drei';
 import { Model } from './Model';
 import { SurroundingSpace } from './SurroundingSpace';
 import HandTracker from './HandTracker';
@@ -34,7 +34,6 @@ const Experience = () => {
   const rotationSensitivity = useStore((state) => state.rotationSensitivity);
   const setRotationSensitivity = useStore((state) => state.setRotationSensitivity);
 
-  // Background color interpolation
   const getBgColor = (b) => {
       const v = Math.round(26 + (245 - 26) * b);
       return `rgb(${v}, ${v}, ${v})`; 
@@ -68,19 +67,13 @@ const Experience = () => {
         style={{ backgroundColor: getBgColor(envBrightness) }}
     >
       
-      {/* 
-        Background Branding 
-        - Positioned at ~33% height (top-1/3)
-        - Static Dark Grey color
-        - Logo unaltered
-      */}
+      {/* Background Branding */}
       <div className="absolute inset-0 flex flex-col items-center pointer-events-none select-none z-0" style={{ paddingTop: '33vh' }}>
          <div className="flex flex-col items-center gap-4">
             <img 
                 src="/logo.png" 
                 alt="el.cine" 
                 className="w-16 h-auto object-contain"
-                // Removed filter to keep logo original as requested
             />
             <div className="flex flex-col items-center gap-1">
                 <span className="text-[10px] font-semibold tracking-[0.2em] uppercase opacity-60" style={{ color: brandingColor }}>
@@ -127,12 +120,7 @@ const Experience = () => {
         </Canvas>
       </ErrorBoundary>
       
-      <Loader 
-        containerStyles={{ background: '#f5f5f7' }}
-        innerStyles={{ width: '40vw', height: '2px', background: '#e5e5e5' }}
-        barStyles={{ background: '#1d1d1f', height: '100%' }}
-        dataStyles={{ display: 'none' }}
-      />
+      {/* Loader removed from here and moved to App.js to prevent re-render loops */}
 
       <HandTracker />
 
