@@ -1,7 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Experience from './components/Experience';
-import { Loader } from '@react-three/drei';
+import SafeLoader from './components/SafeLoader'; // Switched to SafeLoader
 import "./index.css"; 
 
 function App() {
@@ -10,7 +10,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Experience />} />
       </Routes>
-      <Loader 
+      <SafeLoader 
         containerStyles={{ background: '#f5f5f7' }}
         innerStyles={{ width: '40vw', height: '2px', background: '#e5e5e5' }}
         barStyles={{ background: '#1d1d1f', height: '100%' }}
