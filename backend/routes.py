@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, Request
-from .models import Session, SessionCreate, Event, EventCreate, Settings
+from models import Session, SessionCreate, Event, EventCreate, Settings
 from typing import List
 import os
 from motor.motor_asyncio import AsyncIOMotorClient
