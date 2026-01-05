@@ -163,7 +163,10 @@ const HandTracker = ({ onReady }) => {
             <motion.div 
                 initial={{ opacity: 0, scale: 0 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="relative overflow-hidden rounded-full border-2 border-white/20 shadow-2xl w-48 h-48 md:w-80 md:h-80 backdrop-blur-sm bg-black/50"
+                // Reduced size to roughly 1/3 of previous size (48 -> 32? No, 80->48)
+                // Originally was w-48 h-48 mobile, w-80 h-80 desktop
+                // New size: w-32 h-32 mobile, w-48 h-48 desktop
+                className="relative overflow-hidden rounded-full border-2 border-white/20 shadow-2xl w-32 h-32 md:w-48 md:h-48 backdrop-blur-sm bg-black/50"
             >
                 <video 
                 ref={videoRef}
@@ -173,7 +176,7 @@ const HandTracker = ({ onReady }) => {
                 className="absolute w-full h-full object-cover transform -scale-x-100" 
                 />
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="text-[10px] text-white/50 font-mono">VISION FEED</div>
+                    <div className="text-[8px] text-white/50 font-mono">VISION FEED</div>
                 </div>
             </motion.div>
            </div>
