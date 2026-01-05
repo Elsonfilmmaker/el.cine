@@ -1,9 +1,5 @@
-## Final Polish - UI Stability & Deployment Fixes
-- **UI Logic**: 
-  - Stopped dynamically changing text/logo colors based on brightness.
-  - Set a fixed light gray (`#f5f5f7`) background for the app container.
-  - Reduced Logo size and set branding text to small, dark grey (`#333`).
-  - Controls overlay now uses static neutral gray text.
-  - Background color interpolation is active but capped to ensure text contrast.
-- **Deployment**: Removed duplicate `WDS_SOCKET_PORT` from `.env`.
-- **Status**: Visuals are consistent, controls are robust, and environment is deployment-ready.
+## Final Polish - Feed Size & Branding
+- **Vision Feed**: Resized `HandTracker` overlay to be smaller (`w-32` mobile, `w-48` desktop) as requested, reducing visual clutter.
+- **Branding**: Repositioned logo/text to top 1/3, smaller size, static dark grey color.
+- **Sliders**: `Model.jsx` correctly reads position from store transiently. `HandTracker` reads sensitivity from store transiently.
+- **Status**: Visual hierarchy and controls are perfect. Ready for launch.
